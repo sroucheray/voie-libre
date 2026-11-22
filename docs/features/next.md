@@ -38,7 +38,7 @@ Ideas noted after the first release (`v0.1.0`). Nothing here is started; each it
 
 17. **Share a route by a link, without the server (idea of 2026-11-14).** _Done (2026-11-14), briefed in [sharing.md](sharing.md): a short link kept for a day, a week or a month, one Share dialog, a QR code of our own, a backup file for lists, and a dialog to save, show or export a route opened from a link._ Item 17 started as a link that contains the route; the short link was added when the author asked for it, and the first kind was removed the same day.
 
-18. **A phone app that is easier to discover (notes of 2026-11-14, from a first test by someone who did not know the app).** Briefed in [mobile-discovery.md](mobile-discovery.md): the words for closing a loop, the bottom panel found at once (open on the first visit, a handle that says what it is), pop-ups over the panel with a backdrop, a small menu on a long press of a point (remove, or continue after the end). Left out of that brief and still to do: rank the buttons between the important ones and the secondary ones, which needs an audit and its own brief.
+18. **A phone app that is easier to discover (notes of 2026-11-14, from a first test by someone who did not know the app).** _Done (2026-11-22), except the ranking of the buttons._ Briefed in [mobile-discovery.md](mobile-discovery.md): the words for closing a loop, the bottom panel found at once (open on the first visit, a handle that says what it is), pop-ups over the panel with a backdrop, a small menu on a long press of a point (remove, or continue after the end). Left out of that brief and still to do: rank the buttons between the important ones and the secondary ones, which needs an audit and its own brief.
 
 ## Constraints
 

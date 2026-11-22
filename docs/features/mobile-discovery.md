@@ -37,13 +37,21 @@ On 2026-11-14 the author had someone who did not know the app try it on a phone.
 - The hierarchy of the buttons (important or secondary); a bottom tab bar; moving the half-open state; any change to the wide screen layout, except that the point menu also opens on a right click.
 - Touch on a real phone is not checked here.
 
-## Plan
+## How it went
 
-One commit per step after lint, build and targeted tests.
+Built in 6 steps, one commit each (the plan's fourth step was removed again by the author): the pop-ups; the words; the sheet at load; the handle; the marker menu; docs.
 
-- [x] **1. Pop-ups over the panel.** Reproduce at phone size which pop-ups sit under the sheet; the welcome screen becomes a native modal dialog; fix the others found; specs.
-- [x] **2. Words.** New wording of the loop button, the magnet, the dialog and its first choice, in both languages; specs that name the old texts.
-- [x] **3. Panel when the app loads.** Half height at the start on a phone, down to the peek a second after the welcome screen is gone and the map is loaded; cancelled by a touch; specs.
-- [x] **4. A handle that says what it is.** Done, then removed the same day (see item 4): the handle is a plain grip.
-- [x] **5. Point menu.** The floating menu on a long press and a right click, "Remove" and "Continue after this point"; store action for the continuation; specs.
-- [ ] **6. Docs and look.** `docs/implementation.md`, the one-liners of `CLAUDE.md`, `CHANGELOG.md` under "Next version", the index and `next.md`, the look in the browser pane; fold this plan into "How it went".
+### Changes from the brief
+
+- **Pop-ups.** At phone size the welcome screen already sat over the sheet; it is the loop dialog that stayed under it (same `z-index` as the sheet, no dimming). Both are native modal dialogs now.
+- **Sheet at load.** The brief had the half-open sheet on the first visit only; after a first look the author asked for a wait of one second after the welcome screen and the map, and for the same at every visit. A touch cancels the descent.
+- **Handle.** A "Route" label with a chevron beside the grip was built, then removed the same day: it looked like a stray button inside the folded panel (the first version also pushed the grip off centre). The handle is the plain grip as before.
+- **Menu.** "Continue after this point" is the existing `continueRoute`: no new store action. The focus goes to the first item.
+
+### Checked
+
+Specs for each step (the welcome and loop dialogs, the timing of the sheet with and without the welcome screen, a touch before the descent, wide screens, the menu on each kind of point and what each choice does, both languages). In the browser pane at phone size: the welcome screen and the loop dialog are modal and cover the sheet's area; the classes of the sheet go from half to peek; the menu opens with its two choices and the focus on the first.
+
+Not checked: a real long press on a marker or the descent animation on a phone (the pane has no WebGL and holds CSS transitions while hidden); the right click on a marker on a computer; the other pop-ups at phone size (they already used `Modal`).
+
+Left out: ranking the buttons between the important and the secondary ones (item 18 of [next.md](next.md)).

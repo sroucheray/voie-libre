@@ -4,6 +4,9 @@ What changed in each version, written for the people who use the app. The newest
 
 ## Next version
 
+- **Clearer on a phone.** The welcome screen and the loop window now open over the bottom panel, with a dimmed background. The panel starts half open so you can see it is there, then slides down by itself a second after the map has loaded; touch it first and it stays where you put it.
+- **"Go back to the start".** The button, the start marker and the window that used to say "Close the loop" now say "Go back to the start", and its first choice reads "Along your stops".
+- **A menu on a point.** A long press (phone) or a right click (computer) on a point no longer removes it at once: a small menu offers "Remove this point" and, on the end of a finished route, "Continue after this point".
 - **Choose the height of the elevation profile.** On a computer, pull the top edge of the profile up or down (or use the arrow keys when it is selected). The higher it is, the more it shows: a thin curve first, then the axes and the steepness colours, then the surface, the legends and the figures of a selected stretch. Your choice is remembered on your device. The little arrow to fold it is gone: pull it down to the bottom, or press Enter, to fold it.
 
 ## 0.4.2 — November 14, 2026
