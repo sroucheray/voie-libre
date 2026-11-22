@@ -96,10 +96,10 @@
 
   .sheet-handle {
     flex: none;
-    display: flex;
+    // The grip stays in the middle of the sheet; the label sits to its right.
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    justify-content: center;
-    gap: var(--space-3);
     width: 100%;
     min-height: 1.5rem;
     padding: 0;
@@ -109,17 +109,21 @@
   }
 
   .sheet-handle__grip {
+    grid-column: 2;
     width: 2.5rem;
     height: 0.3125rem;
     border-radius: var(--radius-pill);
     background: var(--color-border);
   }
 
-  // At the peek: "Route" and a chevron up, beside the grip, so that it reads as something to pull.
+  // At the peek: "Route" and a chevron up, to the right of the grip, so that it reads as something to pull.
   .sheet-handle__label {
+    grid-column: 3;
+    justify-self: start;
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
+    margin-left: var(--space-3);
     font-size: var(--font-size-xs);
     font-weight: 700;
     color: var(--color-accent);
