@@ -19,7 +19,7 @@ The author first, on a wide screen (mouse and keyboard). On a phone nothing chan
    - **Low** (folded bar up to about 11 rem): the thin curve and the figure of the cursor; no axes, no bands.
    - **Medium** (about 11 to 20 rem): the curve with its axes, the grade bands and the distances; selecting a stretch still highlights it on the map.
    - **Tall** (above about 20 rem): add the surface bar and its legend, the grade legend, the "Colour the descents" switch, the figures of the stretch and the "Zoom on the map" bubble, the source line.
-   The chart takes the height that the tier leaves it (it is 6 rem today); the drawer never scrolls in low and medium.
+     The chart takes the height that the tier leaves it (it is 6 rem today); the drawer never scrolls in low and medium.
 5. **Keyboard and screen readers.** The handle follows the window splitter pattern: `role="separator"` with `aria-orientation="horizontal"`, `aria-valuenow`, `aria-valuemin`, `aria-valuemax` (in percent of the window), a translated label; Arrow Up and Down change the height by a step (2 % of the window), Home and End go to the minimum and the maximum, Enter and Space fold or unfold. Dragging is pointer events (`touch-action: none` on the handle), one gesture for mouse and touch screens of a laptop.
 6. **Phone and narrow windows**: unchanged; the drawer and its handle exist only where the full profile is shown today.
 
@@ -42,12 +42,19 @@ The author first, on a wide screen (mouse and keyboard). On a phone nothing chan
 - The fold is the minimum height; the chevron goes.
 - Maximum 60 % of the window.
 
-## Plan
+## How it went
 
-One commit per step after lint, build and the targeted tests (`npx nx test web --include='**/planner/elevation-panel.spec.ts'` and the specs of the new files).
+Built in 5 steps, one commit each: the pure rules (`profile-height.ts`); the storage (`ProfileHeightStore`); the drawer (handle, pull, keys, fold, chart height); the content by tier; docs.
 
-- [x] **1. Pure rules.** `profile-height.ts`: limits, share of the window and back, tier of a height, keyboard steps, with its spec.
-- [x] **2. Storage.** `ProfileHeight` (signal of the share, `localStorage` in try/catch, last open height) with its spec.
-- [x] **3. The drawer.** `elevation-panel`: the handle (pointer drag, keys, fold toggle, ARIA), the height in place of `open` and of the 45 dvh cap, the chart height from the drawer; En and Fr keys; specs.
-- [x] **4. The tiers.** The template shows the parts of each tier; specs. Check the `elevation-panel.scss` size budget.
-- [ ] **5. Docs and look.** `docs/implementation.md#elevation-profile`, the one line in `CLAUDE.md`, `CHANGELOG.md` under "Next version", item 13 of `next.md` marked done, the index of this folder, the look in the browser pane; fold this plan into "How it went".
+### Changes from the brief
+
+- A press on the handle that does not move is a tap and folds or unfolds; the whole title bar still does the same (and a swipe on it), so the chevron went without taking away the big target.
+- An arrow up on the folded bar opens it at the last height rather than one step above the bar; an arrow down that reaches the bar folds.
+- The chart never gets under 4 rem when it is medium or tall (1.5 rem when low); a very short window scrolls inside the drawer rather than squashing it.
+- Folded is not kept between visits (the profile starts folded, as before); only the height is.
+
+### Checked
+
+Specs for the pure rules, the storage, the handle (attributes, keys, pointer pull, fold by pulling to the bar, tap, cancel, limit at 60 %) and each tier. In the browser pane (a made-up route put in the store, no map: the pane has no WebGL): folded bar 60 px, 240 px by arrow up (medium: axes and bands), 128 px low (the thin curve only), 403 px at the maximum (everything, no scrolling inside at any height); the screenshots looked right at medium and tall.
+
+Not checked: a real mouse drag in the pane (the specs dispatch the pointer events), touch on a tablet, the thresholds of 11 and 20 rem on other screens (first guesses), a window resized while open. At the maximum the drawer was 403 px on an 800 px window, not 480: the stage shrinks it so that the map keeps its minimum height, while `aria-valuenow` still says 60 %.

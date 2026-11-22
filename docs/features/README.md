@@ -27,7 +27,7 @@ A plan only stays whole while its work is open; when the work is done it is fold
 | [relief-france.md](relief-france.md)                         | The relief for all of France                                                      | done        |
 | [relief-public.md](relief-public.md)                         | The relief from public terrain tiles                                              | done        |
 | [relief.md](relief.md)                                       | Layer switcher and hillshade                                                      | done        |
-| [resizable-profile.md](resizable-profile.md)                 | Resizable elevation profile                                                       | open        |
+| [resizable-profile.md](resizable-profile.md)                 | Resizable elevation profile                                                       | done        |
 | [reorder.md](reorder.md)                                     | Reordering the stops, explicit about the drop                                     | done        |
 | [reverse-fit-snap.md](reverse-fit-snap.md)                   | Reverse the route, wider removal, FIT export, points on ways, map layer proposals | done        |
 | [route-colour.md](route-colour.md)                           | Colour of the route: plain, by surface, by grade                                  | done        |

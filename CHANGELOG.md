@@ -2,6 +2,10 @@
 
 What changed in each version, written for the people who use the app. The newest comes first. The code, the reasons behind each change and the technical notes are in [docs/features](docs/features/README.md).
 
+## Next version
+
+- **Choose the height of the elevation profile.** On a computer, pull the top edge of the profile up or down (or use the arrow keys when it is selected). The higher it is, the more it shows: a thin curve first, then the axes and the steepness colours, then the surface, the legends and the figures of a selected stretch. Your choice is remembered on your device. The little arrow to fold it is gone: pull it down to the bottom, or press Enter, to fold it.
+
 ## 0.4.2 — November 14, 2026
 
 - **Import more kinds of files, several at once.** "Import…" now takes GPX files, FIT files (from a watch or a bike computer) and the routes file made by "Export all…", and you can pick many files in one go. A short message sums up what was added and names the files that could not be read.
