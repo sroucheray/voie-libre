@@ -325,14 +325,7 @@
       (click)="cycleSheet()"
       (keydown)="onSheetKey($event)"
     >
-      <span class="sheet-handle__grip" aria-hidden="true"></span>
-      <!-- At the peek the handle says what it is: the panel to pull up (the button's own label says the rest). -->
-      @if (sheetState() === 'peek') {
-      <span class="sheet-handle__label" aria-hidden="true">
-        {{ 'planner.tabs.route' | transloco }}
-        <vl-icon name="chevronDown" />
-      </span>
-      }
+      <span aria-hidden="true"></span>
     </button>
     <!-- Closed, the sheet is its handle and one line: what the route comes to, or what to do first. -->
     @if (sheetState() === 'peek') {
