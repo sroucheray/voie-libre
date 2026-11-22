@@ -443,6 +443,23 @@ describe('Planner', () => {
     const panel = (view: Awaited<ReturnType<typeof render>>) =>
       view.root.querySelector('.panel') as HTMLElement;
 
+    it('says what the handle is at the peek, and drops the label once the sheet is open', async () => {
+      const view = await render();
+      const label = () =>
+        view.root.querySelector('.sheet-handle .sheet-handle__label');
+      expect(label()?.textContent?.trim()).toBe('Route');
+      expect(label()?.querySelector('vl-icon')).not.toBeNull();
+      // The button's own name still says what it does, and the label is not read twice.
+      expect(label()?.getAttribute('aria-hidden')).toBe('true');
+      view.root.querySelector<HTMLButtonElement>('.sheet-handle')!.click();
+      view.fixture.detectChanges();
+      expect(label()).toBeNull();
+      view.root.querySelector<HTMLButtonElement>('.sheet-handle')!.click();
+      view.root.querySelector<HTMLButtonElement>('.sheet-handle')!.click();
+      view.fixture.detectChanges();
+      expect(label()?.textContent?.trim()).toBe('Route');
+    });
+
     describe('on the first visit', () => {
       const phone = (matches: boolean) =>
         vi.stubGlobal('matchMedia', (query: string) => ({
