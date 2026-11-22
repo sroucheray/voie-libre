@@ -1,7 +1,30 @@
 @if (store.elevationKnown() && profile(); as p) {
-<section class="profile" [attr.aria-label]="'profile.title' | transloco">
-  <!-- The whole bar opens and closes the profile (a swipe down closes it, up opens it); the button
-       is the keyboard and screen-reader way in, its click reaches the bar. -->
+<section
+  class="profile"
+  [class.profile--folded]="!open()"
+  [attr.aria-label]="'profile.title' | transloco"
+>
+  <!-- The top edge: pull it to change the height of the drawer; a tap or Enter folds and unfolds it. -->
+  <div
+    class="handle"
+    role="separator"
+    aria-orientation="horizontal"
+    tabindex="0"
+    [attr.aria-label]="'profile.resize.label' | transloco"
+    [attr.aria-valuenow]="heightPercent()"
+    [attr.aria-valuemin]="minPercent()"
+    [attr.aria-valuemax]="maxPercent"
+    [title]="'profile.resize.hint' | transloco"
+    (pointerdown)="startResize($event)"
+    (pointermove)="moveResize($event)"
+    (pointerup)="endResize()"
+    (pointercancel)="cancelResize()"
+    (keydown)="onResizeKey($event)"
+  >
+    <span aria-hidden="true"></span>
+  </div>
+  <!-- The whole bar opens and closes the profile (a swipe down closes it, up opens it); the handle
+       above is the keyboard and screen-reader way in. -->
   <header
     role="presentation"
     vlVerticalSwipe
@@ -10,20 +33,9 @@
   >
     <h2>{{ 'profile.title' | transloco }}</h2>
     @if (!open()) {
-    <!-- Folded, the bar still says something: the curve, between the title and the chevron. -->
+    <!-- Folded, the bar still says something: the curve, after the title. -->
     <vl-profile-mini compact class="folded" />
     }
-    <button
-      type="button"
-      [attr.aria-expanded]="open()"
-      [attr.aria-label]="(open() ? 'profile.hide' : 'profile.show') | transloco"
-    >
-      <vl-icon
-        class="chevron"
-        [class.chevron--up]="!open()"
-        name="chevronDown"
-      />
-    </button>
   </header>
 
   @if (open()) {

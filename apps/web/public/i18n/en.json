@@ -403,8 +403,10 @@
   },
   "profile": {
     "title": "Elevation profile",
-    "show": "Show the elevation profile",
-    "hide": "Hide the elevation profile",
+    "resize": {
+      "label": "Height of the elevation profile",
+      "hint": "Drag to change the height; Enter folds or unfolds it"
+    },
     "chart": "Elevation along the route, from {{min}} to {{max}}. Use the left and right arrow keys to move along it, with Shift to measure a stretch.",
     "tooltip": "{{distance}} · {{elevation}} · {{grade}}",
     "legend": "Grade",

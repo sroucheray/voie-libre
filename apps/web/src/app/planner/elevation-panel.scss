@@ -1,19 +1,29 @@
 :host {
   display: block;
-  // Under the map, never more than 45 % of the window: what does not fit scrolls inside.
+  // Under the map. Folded it is the bar; open its height is set by the handle (a share of the window,
+  // at most 60 %: `MAX_SHARE`), and what does not fit scrolls inside.
   flex: 0 1 auto;
   min-height: 0;
-  max-height: 45dvh;
+  max-height: 60dvh;
   overflow-y: auto;
 }
 
 .profile {
+  display: flex;
+  flex-direction: column;
   box-sizing: border-box;
-  padding: var(--space-2) var(--space-4) var(--space-3);
+  height: 100%;
+  padding: 0 var(--space-4) var(--space-3);
   background: var(--color-surface);
   border-top: 1px solid var(--color-border);
   font-size: var(--font-size-xs);
   color: var(--color-text-2);
+
+  // The folded bar: 3.75 rem, the same as `FOLDED_BAR_REM` in the component.
+  &--folded {
+    height: 3.75rem;
+    padding-bottom: 0;
+  }
 
   // The whole bar is the target (a finger misses a 2.25 rem button): a tap or a swipe on it.
   header {
@@ -29,31 +39,32 @@
     font-size: var(--font-size-base);
     color: var(--color-text);
   }
+}
 
-  // The same round icon button as the map's controls: a stroke icon, grey, a tint on hover.
-  header button {
-    display: grid;
-    place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    min-height: 0;
-    padding: 0;
-    border-color: transparent;
-    border-radius: 50%;
-    background: none;
-    color: var(--color-text-2);
+// The top edge, to pull: a grip in the middle, a target as wide as the drawer.
+.handle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  height: 0.75rem;
+  margin: 0 calc(-1 * var(--space-4));
+  cursor: ns-resize;
+  touch-action: none;
+
+  span {
+    width: 2.5rem;
+    height: 0.25rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-border);
   }
 
-  .chevron {
-    transition: transform 0.15s;
-  }
-
-  .chevron--up {
-    transform: rotate(180deg);
+  &:hover span,
+  &:focus-visible span {
+    background: var(--color-text-2);
   }
 }
 
-// The curve of the folded bar: it takes the room between the title and the chevron.
+// The curve of the folded bar: it takes the room after the title.
 .profile vl-profile-mini.folded {
   --mini-height: 1.5rem;
   --mini-gap: 0;
@@ -62,10 +73,13 @@
   margin: 0 var(--space-3);
 }
 
+// The chart takes what the height of the drawer leaves; the rows under it keep their own size.
 .body {
   display: grid;
+  flex: 1 1 auto;
+  min-height: 0;
   grid-template-columns: auto 1fr;
-  grid-template-rows: 6rem auto;
+  grid-template-rows: minmax(4rem, 1fr);
   user-select: none;
   column-gap: 0.5rem;
 }

@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideTestTransloco } from '../../testing/transloco-testing';
 import { LanguageService } from '../core/i18n/language.service';
 import { DESCENT_COLOURS_KEY } from './descent-colours';
+import { PROFILE_HEIGHT_KEY } from './profile-height-store';
 import { ElevationPanel } from './elevation-panel';
 import { PlannerStore } from './planner-store';
 
@@ -30,15 +31,21 @@ async function setup(withRoute = true, surfaces?: string, open = true) {
   const root = fixture.nativeElement as HTMLElement;
   // It starts folded: most tests look at the open profile.
   if (open && withRoute) {
-    root.querySelector<HTMLButtonElement>('header button')?.click();
+    root.querySelector<HTMLElement>('header')?.click();
     await fixture.whenStable();
   }
   return { store, fixture, root };
 }
 
 describe('ElevationPanel', () => {
-  beforeEach(() => localStorage.removeItem(DESCENT_COLOURS_KEY));
-  afterEach(() => localStorage.removeItem(DESCENT_COLOURS_KEY));
+  beforeEach(() => {
+    localStorage.removeItem(DESCENT_COLOURS_KEY);
+    localStorage.removeItem(PROFILE_HEIGHT_KEY);
+  });
+  afterEach(() => {
+    localStorage.removeItem(DESCENT_COLOURS_KEY);
+    localStorage.removeItem(PROFILE_HEIGHT_KEY);
+  });
 
   it('shows nothing without a route', async () => {
     const { root } = await setup(false);
@@ -309,10 +316,10 @@ describe('ElevationPanel', () => {
 
   it('collapses and expands', async () => {
     const { fixture, root } = await setup();
-    root.querySelector<HTMLButtonElement>('header button')!.click();
+    root.querySelector<HTMLElement>('header')!.click();
     await fixture.whenStable();
     expect(root.querySelector('.plot')).toBeNull();
-    root.querySelector<HTMLButtonElement>('header button')!.click();
+    root.querySelector<HTMLElement>('header')!.click();
     await fixture.whenStable();
     expect(root.querySelector('.plot')).not.toBeNull();
   });
@@ -320,14 +327,186 @@ describe('ElevationPanel', () => {
   it('shows the curve in the header while folded, and not when open', async () => {
     const { fixture, root } = await setup();
     expect(root.querySelector('vl-profile-mini')).toBeNull();
-    root.querySelector<HTMLButtonElement>('header button')!.click();
+    root.querySelector<HTMLElement>('header')!.click();
     await fixture.whenStable();
     expect(
       root.querySelector('header vl-profile-mini .mini svg'),
     ).not.toBeNull();
     expect(root.querySelector('vl-profile-mini .mini p')).toBeNull();
-    root.querySelector<HTMLButtonElement>('header button')!.click();
+    root.querySelector<HTMLElement>('header')!.click();
     await fixture.whenStable();
     expect(root.querySelector('vl-profile-mini')).toBeNull();
+  });
+  describe('height handle', () => {
+    const windowHeight = () => window.innerHeight;
+    const bar = () => 3.75 * 16;
+    const host = (fixture: { nativeElement: HTMLElement }) =>
+      fixture.nativeElement as HTMLElement;
+    const handle = (root: HTMLElement) =>
+      root.querySelector<HTMLElement>('.handle')!;
+    const key = (el: HTMLElement, name: string) =>
+      el.dispatchEvent(
+        new KeyboardEvent('keydown', { key: name, bubbles: true }),
+      );
+    const pointer = (el: HTMLElement, type: string, clientY: number) =>
+      el.dispatchEvent(
+        new PointerEvent(type, { clientY, button: 0, bubbles: true }),
+      );
+
+    it('is a horizontal separator with its range in percent of the window', async () => {
+      const { root } = await setup(true, undefined, false);
+      const el = handle(root);
+      expect(el.getAttribute('role')).toBe('separator');
+      expect(el.getAttribute('aria-orientation')).toBe('horizontal');
+      expect(el.getAttribute('aria-valuemax')).toBe('60');
+      expect(Number(el.getAttribute('aria-valuemin'))).toBe(
+        Math.round((bar() / windowHeight()) * 100),
+      );
+      // Folded: at the minimum.
+      expect(el.getAttribute('aria-valuenow')).toBe(
+        el.getAttribute('aria-valuemin'),
+      );
+    });
+
+    it('is folded by default, with no height of its own', async () => {
+      const { fixture } = await setup(true, undefined, false);
+      expect(host(fixture).style.height).toBe('');
+    });
+
+    it('opens at 30 % of the window the first time, and sets the height of the drawer', async () => {
+      const { fixture, root } = await setup(true, undefined, false);
+      key(handle(root), 'ArrowUp');
+      await fixture.whenStable();
+      expect(host(fixture).style.height).toBe(
+        `${Math.round(0.3 * windowHeight())}px`,
+      );
+      expect(root.querySelector('.plot')).not.toBeNull();
+    });
+
+    it('moves by a step with the arrow keys and keeps the height on the device', async () => {
+      const { fixture, root } = await setup(true, undefined, false);
+      key(handle(root), 'ArrowUp');
+      key(handle(root), 'ArrowUp');
+      await fixture.whenStable();
+      const step = Math.round(windowHeight() * 0.02);
+      expect(host(fixture).style.height).toBe(
+        `${Math.round(0.3 * windowHeight()) + step}px`,
+      );
+      expect(Number(localStorage.getItem(PROFILE_HEIGHT_KEY))).toBeCloseTo(
+        0.32,
+        1,
+      );
+      key(handle(root), 'ArrowDown');
+      await fixture.whenStable();
+      expect(host(fixture).style.height).toBe(
+        `${Math.round(0.3 * windowHeight())}px`,
+      );
+    });
+
+    it('goes to the maximum with End, and folds with Home', async () => {
+      const { fixture, root } = await setup(true, undefined, false);
+      key(handle(root), 'End');
+      await fixture.whenStable();
+      expect(host(fixture).style.height).toBe(
+        `${Math.round(0.6 * windowHeight())}px`,
+      );
+      key(handle(root), 'Home');
+      await fixture.whenStable();
+      expect(host(fixture).style.height).toBe('');
+      expect(root.querySelector('.plot')).toBeNull();
+    });
+
+    it('folds when an arrow down reaches the bar, and does nothing more when folded', async () => {
+      const { fixture, root } = await setup(true, undefined, false);
+      key(handle(root), 'End');
+      for (let i = 0; i < 100; i++) key(handle(root), 'ArrowDown');
+      await fixture.whenStable();
+      expect(root.querySelector('.plot')).toBeNull();
+      key(handle(root), 'ArrowDown');
+      await fixture.whenStable();
+      expect(root.querySelector('.plot')).toBeNull();
+    });
+
+    it('folds and unfolds with Enter and Space, back to the last height', async () => {
+      const { fixture, root } = await setup(true, undefined, false);
+      key(handle(root), 'End');
+      key(handle(root), 'Enter');
+      await fixture.whenStable();
+      expect(root.querySelector('.plot')).toBeNull();
+      key(handle(root), ' ');
+      await fixture.whenStable();
+      expect(host(fixture).style.height).toBe(
+        `${Math.round(0.6 * windowHeight())}px`,
+      );
+    });
+
+    it('follows the pointer while it is pulled, and keeps the height on release', async () => {
+      const { fixture, root } = await setup(true, undefined, false);
+      const el = handle(root);
+      pointer(el, 'pointerdown', 700);
+      pointer(el, 'pointermove', 500);
+      await fixture.whenStable();
+      // Pulled up by 200 px from the bar.
+      expect(host(fixture).style.height).toBe(`${bar() + 200}px`);
+      pointer(el, 'pointerup', 500);
+      await fixture.whenStable();
+      expect(host(fixture).style.height).toBe(
+        `${Math.round(((bar() + 200) / windowHeight()) * windowHeight())}px`,
+      );
+      expect(Number(localStorage.getItem(PROFILE_HEIGHT_KEY))).toBeCloseTo(
+        (bar() + 200) / windowHeight(),
+        3,
+      );
+    });
+
+    it('never goes over 60 % of the window', async () => {
+      const { fixture, root } = await setup(true, undefined, false);
+      const el = handle(root);
+      pointer(el, 'pointerdown', 700);
+      pointer(el, 'pointermove', -5000);
+      await fixture.whenStable();
+      expect(host(fixture).style.height).toBe(
+        `${Math.round(0.6 * windowHeight())}px`,
+      );
+    });
+
+    it('folds when it is pulled down onto the bar, keeping the last height', async () => {
+      const { fixture, root } = await setup(true, undefined, false);
+      key(handle(root), 'End');
+      const stored = localStorage.getItem(PROFILE_HEIGHT_KEY);
+      const el = handle(root);
+      pointer(el, 'pointerdown', 100);
+      pointer(el, 'pointermove', 5000);
+      pointer(el, 'pointerup', 5000);
+      await fixture.whenStable();
+      expect(root.querySelector('.plot')).toBeNull();
+      expect(localStorage.getItem(PROFILE_HEIGHT_KEY)).toBe(stored);
+    });
+
+    it('treats a press that does not move as a tap that folds and unfolds', async () => {
+      const { fixture, root } = await setup(true, undefined, false);
+      const el = handle(root);
+      pointer(el, 'pointerdown', 300);
+      pointer(el, 'pointerup', 301);
+      await fixture.whenStable();
+      expect(root.querySelector('.plot')).not.toBeNull();
+      pointer(el, 'pointerdown', 300);
+      pointer(el, 'pointerup', 300);
+      await fixture.whenStable();
+      expect(root.querySelector('.plot')).toBeNull();
+    });
+
+    it('leaves the height as it was when the pull is cancelled', async () => {
+      const { fixture, root } = await setup(true, undefined, false);
+      key(handle(root), 'End');
+      const el = handle(root);
+      pointer(el, 'pointerdown', 400);
+      pointer(el, 'pointermove', 600);
+      pointer(el, 'pointercancel', 600);
+      await fixture.whenStable();
+      expect(host(fixture).style.height).toBe(
+        `${Math.round(0.6 * windowHeight())}px`,
+      );
+    });
   });
 });

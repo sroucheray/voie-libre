@@ -403,8 +403,10 @@
   },
   "profile": {
     "title": "Profil d'altitude",
-    "show": "Afficher le profil d'altitude",
-    "hide": "Masquer le profil d'altitude",
+    "resize": {
+      "label": "Hauteur du profil d'altitude",
+      "hint": "Tirez pour changer la hauteur ; Entrée le replie ou le déplie"
+    },
     "chart": "Altitude le long du parcours, de {{min}} à {{max}}. Utilisez les flèches gauche et droite pour vous déplacer, avec Maj pour mesurer une portion.",
     "tooltip": "{{distance}} · {{elevation}} · {{grade}}",
     "legend": "Pente",

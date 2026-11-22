@@ -20,6 +20,15 @@ import {
   type ProfileSample,
 } from './elevation-profile';
 import { DescentColours } from './descent-colours';
+import {
+  MAX_SHARE,
+  clampHeight,
+  heightLimits,
+  heightOfShare,
+  shareOfHeight,
+  stepHeight,
+} from './profile-height';
+import { ProfileHeightStore } from './profile-height-store';
 import { PlannerStore } from './planner-store';
 import { ProfileMini } from './profile-mini';
 import { Icon } from '../core/icons/icon';
@@ -33,11 +42,21 @@ import {
 /** Share of the keyboard range moved by one arrow key press. */
 const KEY_STEPS = 100;
 
+/** The folded bar in rem (handle and title bar): the same height as `.profile--folded`. */
+const FOLDED_BAR_REM = 3.75;
+
+/** A drag that ends this close to the folded bar (px) folds the drawer. */
+const FOLD_SLACK_PX = 12;
+
+/** A press that moves less than this (px) is a tap, not a drag. */
+const TAP_SLOP_PX = 4;
+
 /**
  * Elevation along the selected route, under the map, coloured by how steep it is. Hovering (or
  * arrow keys) moves a cursor that the map follows with a dot; hovering the route on the map moves
  * the cursor back. Dragging over the chart picks a stretch: its totals show under the chart and
- * the map highlights it; a click or Escape lets it go.
+ * the map highlights it; a click or Escape lets it go. The top edge is a handle: pulled, it sets the
+ * height of the drawer (kept on the device); folded, it is a bar with the curve.
  */
 @Component({
   selector: 'vl-elevation-panel',
@@ -45,6 +64,10 @@ const KEY_STEPS = 100;
   templateUrl: './elevation-panel.html',
   styleUrl: './elevation-panel.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '[style.height.px]': 'drawerHeight()',
+    '(window:resize)': 'onWindowResize()',
+  },
 })
 export class ElevationPanel {
   protected readonly store = inject(PlannerStore);
@@ -54,8 +77,44 @@ export class ElevationPanel {
   protected readonly colourDescents = computed(() =>
     this.descents.coloured(this.store.profile()),
   );
+  private readonly heights = inject(ProfileHeightStore);
   /** Folded by default: the bar shows the curve, a tap opens the whole profile. */
   protected readonly open = signal(false);
+  private readonly windowHeight = signal(window.innerHeight);
+  /** The height while the handle is pulled; `null` the rest of the time. */
+  private readonly live = signal<number | null>(null);
+
+  private readonly limits = computed(() =>
+    heightLimits(this.windowHeight(), this.rem() * FOLDED_BAR_REM),
+  );
+
+  /** The height of the drawer in pixels, or `null` when it is folded (the bar sizes itself). */
+  readonly drawerHeight = computed(() =>
+    this.open()
+      ? (this.live() ??
+        clampHeight(
+          heightOfShare(this.heights.share(), this.windowHeight()),
+          this.limits(),
+        ))
+      : null,
+  );
+
+  protected readonly maxPercent = Math.round(MAX_SHARE * 100);
+  protected readonly minPercent = computed(() =>
+    Math.round(shareOfHeight(this.limits().min, this.windowHeight()) * 100),
+  );
+  /** For screen readers: the height as a percentage of the window (the bar when folded). */
+  protected readonly heightPercent = computed(() =>
+    Math.round(
+      shareOfHeight(
+        this.drawerHeight() ?? this.limits().min,
+        this.windowHeight(),
+      ) * 100,
+    ),
+  );
+
+  /** Where the handle was pressed, while it is pressed. */
+  private resize: { y: number; height: number; moved: boolean } | null = null;
 
   protected readonly profile = computed(() =>
     buildProfile(this.store.selectedGeometry()),
@@ -163,6 +222,117 @@ export class ElevationPanel {
 
   protected percent(value: number): string {
     return `${this.format.number(value)} %`;
+  }
+
+  protected startResize(event: PointerEvent): void {
+    if (event.button > 0) return;
+    this.resize = {
+      y: event.clientY,
+      height: this.drawerHeight() ?? this.limits().min,
+      moved: false,
+    };
+    (event.currentTarget as Element).setPointerCapture?.(event.pointerId);
+    event.preventDefault();
+  }
+
+  protected moveResize(event: PointerEvent): void {
+    const drag = this.resize;
+    if (!drag) return;
+    const delta = drag.y - event.clientY;
+    if (!drag.moved && Math.abs(delta) < TAP_SLOP_PX) return;
+    drag.moved = true;
+    const limits = this.limits();
+    const height = clampHeight(drag.height + delta, limits);
+    // Pulled down onto the bar, the drawer folds; pulled up from it, it opens.
+    if (height <= limits.min + FOLD_SLACK_PX) {
+      this.open.set(false);
+      this.live.set(null);
+    } else {
+      this.open.set(true);
+      this.live.set(height);
+    }
+  }
+
+  protected endResize(): void {
+    const drag = this.resize;
+    this.resize = null;
+    if (!drag) return;
+    if (!drag.moved) {
+      this.open.update((open) => !open);
+      return;
+    }
+    const height = this.live();
+    this.live.set(null);
+    if (height !== null) {
+      this.heights.set(shareOfHeight(height, this.windowHeight()));
+    }
+  }
+
+  protected cancelResize(): void {
+    this.resize = null;
+    this.live.set(null);
+  }
+
+  /** The keys on the handle: arrows change the height, Home folds, End goes to the maximum, Enter or Space fold and unfold. */
+  protected onResizeKey(event: KeyboardEvent): void {
+    const limits = this.limits();
+    const windowHeight = this.windowHeight();
+    const current = this.drawerHeight();
+    let height: number | null | undefined;
+    switch (event.key) {
+      case 'ArrowUp':
+        // From the folded bar it opens to the last height.
+        height =
+          current === null
+            ? clampHeight(
+                heightOfShare(this.heights.share(), windowHeight),
+                limits,
+              )
+            : stepHeight(current, true, windowHeight, limits);
+        break;
+      case 'ArrowDown':
+        height =
+          current === null
+            ? undefined
+            : stepHeight(current, false, windowHeight, limits);
+        if (height !== undefined && height <= limits.min + FOLD_SLACK_PX) {
+          height = null;
+        }
+        break;
+      case 'Home':
+        height = null;
+        break;
+      case 'End':
+        height = limits.max;
+        break;
+      case 'Enter':
+      case ' ':
+        event.preventDefault();
+        this.open.update((open) => !open);
+        return;
+      default:
+        return;
+    }
+    event.preventDefault();
+    if (height === undefined) return;
+    if (height === null) {
+      this.open.set(false);
+    } else {
+      this.open.set(true);
+      this.heights.set(shareOfHeight(height, windowHeight));
+    }
+  }
+
+  /** The drawer is a share of the window: it follows when the window is resized. */
+  onWindowResize(): void {
+    this.windowHeight.set(window.innerHeight);
+  }
+
+  /** The size of a rem in pixels. */
+  private rem(): number {
+    return (
+      parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+    );
   }
 
   /** The bubble over the chart is not the chart: it starts, moves and ends no selection. */
