@@ -18,7 +18,7 @@ describe('Welcome', () => {
   it('opens on the first visit and says the app is free, with the donation link', async () => {
     const { fixture, root } = setup();
     await fixture.whenStable();
-    expect(root.querySelector('[role="dialog"]')).not.toBeNull();
+    expect(root.querySelector('dialog')).not.toBeNull();
     expect(root.querySelector('.welcome__free')?.textContent).toContain('free');
     expect(
       root.querySelector<HTMLAnchorElement>('.welcome__donate')?.href,
@@ -39,7 +39,7 @@ describe('Welcome', () => {
     await vi.waitFor(async () => {
       fixture.detectChanges();
       await fixture.whenStable();
-      expect(root.querySelector('[role="dialog"]')).toBeNull();
+      expect(root.querySelector('dialog')).toBeNull();
     });
     TestBed.resetTestingModule();
     expect(TestBed.inject(WelcomeScreen).open()).toBe(false);
@@ -49,9 +49,34 @@ describe('Welcome', () => {
     localStorage.setItem(WELCOME_SEEN_KEY, '1');
     const { fixture, root } = setup();
     await fixture.whenStable();
-    expect(root.querySelector('[role="dialog"]')).toBeNull();
+    expect(root.querySelector('dialog')).toBeNull();
     TestBed.inject(WelcomeScreen).show();
     await fixture.whenStable();
-    expect(root.querySelector('[role="dialog"]')).not.toBeNull();
+    expect(root.querySelector('dialog')).not.toBeNull();
+  });
+  it('is a native dialog that is open, and the box has the focus', async () => {
+    const { fixture, root } = setup();
+    await fixture.whenStable();
+    const dialog = root.querySelector('dialog')!;
+    expect(dialog.hasAttribute('open')).toBe(true);
+    expect(document.activeElement).toBe(root.querySelector('.welcome__box'));
+  });
+
+  it('closes on Escape (the dialog cancel event) and on a click on its backdrop, not inside the box', async () => {
+    const { fixture, root } = setup();
+    await fixture.whenStable();
+    const screen = TestBed.inject(WelcomeScreen);
+    root.querySelector<HTMLElement>('.welcome__box')!.click();
+    expect(screen.open()).toBe(true);
+    root.querySelector('dialog')!.dispatchEvent(new Event('cancel'));
+    expect(screen.open()).toBe(false);
+    screen.show();
+    await vi.waitFor(async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      expect(root.querySelector('dialog')).not.toBeNull();
+    });
+    root.querySelector('dialog')!.click();
+    expect(screen.open()).toBe(false);
   });
 });

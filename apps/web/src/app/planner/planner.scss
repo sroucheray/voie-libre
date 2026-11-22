@@ -408,23 +408,6 @@ vl-saved-routes {
   }
 }
 
-.loop-dialog__box {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  width: min(22rem, calc(100% - 2rem));
-  padding: 1rem;
-  background: var(--color-surface);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-2);
-  font-size: var(--font-size-base);
-
-  h2 {
-    margin: 0;
-    font-size: 1rem;
-  }
-}
-
 .loop-choice {
   display: flex;
   flex-direction: column;
@@ -616,18 +599,13 @@ vl-saved-routes {
   }
 }
 
-.map-menu-backdrop,
-.loop-dialog__backdrop {
+.map-menu-backdrop {
   position: absolute;
   inset: 0;
   padding: 0;
   background: none;
   border: 0;
   cursor: default;
-}
-
-.loop-dialog__box {
-  position: relative;
 }
 
 .loop-length {

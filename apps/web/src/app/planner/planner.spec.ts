@@ -583,7 +583,7 @@ describe('Planner', () => {
       button().click();
       view.fixture.detectChanges();
       expect(
-        view.root.querySelector('#loop-dialog-title')?.textContent?.trim(),
+        view.root.querySelector('.loop-dialog h2')?.textContent?.trim(),
       ).toBe('Make a loop');
       view.root.querySelector<HTMLButtonElement>('.loop-cancel')?.click();
       view.fixture.detectChanges();
@@ -597,7 +597,7 @@ describe('Planner', () => {
       button().click();
       view.fixture.detectChanges();
       expect(
-        view.root.querySelector('#loop-dialog-title')?.textContent?.trim(),
+        view.root.querySelector('.loop-dialog h2')?.textContent?.trim(),
       ).toBe('Close the loop');
     });
 

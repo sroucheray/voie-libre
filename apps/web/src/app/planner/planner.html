@@ -121,170 +121,156 @@
     {{ 'planner.snap.refused' | transloco }}
   </p>
   } @if (loopDialogOpen()) {
-  <div class="loop-dialog">
+  <!-- A native modal dialog (top layer): over the sheet of a phone, with a dimmed backdrop. -->
+  <vl-modal
+    class="loop-dialog"
+    [open]="true"
+    [heading]="loopLabelKey() | transloco"
+    (closed)="loopDialogOpen.set(false)"
+  >
+    @if (loopStep() === 'choose') { @if (store.points().length >= 2) {
+    <button type="button" class="loop-choice" (click)="closeLoop()">
+      <strong>{{ 'planner.loop.back' | transloco }}</strong>
+      <span>{{ 'planner.loop.backDescription' | transloco }}</span>
+    </button>
     <button
       type="button"
-      class="loop-dialog__backdrop"
-      tabindex="-1"
-      aria-hidden="true"
-      (click)="loopDialogOpen.set(false)"
-    ></button>
-    <div
-      class="loop-dialog__box"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="loop-dialog-title"
-      tabindex="-1"
-      (keydown.escape)="loopDialogOpen.set(false)"
+      class="loop-choice"
+      (click)="closeLoop({ mode: 'avoid_outbound' })"
     >
-      <h2 id="loop-dialog-title">{{ loopLabelKey() | transloco }}</h2>
-      @if (loopStep() === 'choose') { @if (store.points().length >= 2) {
-      <button type="button" class="loop-choice" (click)="closeLoop()">
-        <strong>{{ 'planner.loop.back' | transloco }}</strong>
-        <span>{{ 'planner.loop.backDescription' | transloco }}</span>
-      </button>
-      <button
-        type="button"
-        class="loop-choice"
-        (click)="closeLoop({ mode: 'avoid_outbound' })"
-      >
-        <strong>{{ 'planner.loop.avoid' | transloco }}</strong>
-        <span>{{ 'planner.loop.avoidDescription' | transloco }}</span>
-      </button>
-      }
-      <button
-        type="button"
-        class="loop-choice"
-        (click)="loopStep.set('distance')"
-      >
-        <strong>{{ 'planner.loop.distance' | transloco }}</strong>
-        <span>{{ 'planner.loop.distanceDescription' | transloco }}</span>
-      </button>
-      } @else {
-      <div
-        class="loop-by"
-        role="radiogroup"
-        [attr.aria-label]="'planner.loop.byLabel' | transloco"
-      >
-        <label>
-          <input
-            type="radio"
-            name="loop-by"
-            value="distance"
-            [checked]="loopBy() === 'distance'"
-            (change)="loopBy.set('distance')"
-          />
-          {{ 'planner.loop.byDistance' | transloco }}
-        </label>
-        <label>
-          <input
-            type="radio"
-            name="loop-by"
-            value="duration"
-            [checked]="loopBy() === 'duration'"
-            (change)="loopBy.set('duration')"
-          />
-          {{ 'planner.loop.byDuration' | transloco }}
-        </label>
-      </div>
-      @if (loopBy() === 'duration') {
-      <label class="loop-length">
-        {{ 'planner.loop.durationLabel' | transloco }}
+      <strong>{{ 'planner.loop.avoid' | transloco }}</strong>
+      <span>{{ 'planner.loop.avoidDescription' | transloco }}</span>
+    </button>
+    }
+    <button
+      type="button"
+      class="loop-choice"
+      (click)="loopStep.set('distance')"
+    >
+      <strong>{{ 'planner.loop.distance' | transloco }}</strong>
+      <span>{{ 'planner.loop.distanceDescription' | transloco }}</span>
+    </button>
+    } @else {
+    <div
+      class="loop-by"
+      role="radiogroup"
+      [attr.aria-label]="'planner.loop.byLabel' | transloco"
+    >
+      <label>
         <input
-          type="number"
-          min="10"
-          max="1200"
-          step="15"
-          [value]="loopMinutes()"
-          (input)="loopMinutes.set(+$any($event.target).value)"
+          type="radio"
+          name="loop-by"
+          value="distance"
+          [checked]="loopBy() === 'distance'"
+          (change)="loopBy.set('distance')"
         />
+        {{ 'planner.loop.byDistance' | transloco }}
       </label>
-      <label class="loop-length">
-        {{ 'planner.loop.speedLabel' | transloco }}
+      <label>
         <input
-          type="number"
-          min="3"
-          max="60"
-          step="1"
-          [value]="loopSpeed()"
-          (change)="setLoopSpeed($any($event.target).value)"
+          type="radio"
+          name="loop-by"
+          value="duration"
+          [checked]="loopBy() === 'duration'"
+          (change)="loopBy.set('duration')"
         />
+        {{ 'planner.loop.byDuration' | transloco }}
       </label>
-      <p class="loop-estimate">
-        {{ 'planner.loop.durationEstimate' | transloco: { km:
-        loopKmFromDuration().toFixed(1) } }}
-      </p>
-      } @else {
-      <label class="loop-length">
-        {{ 'planner.loop.distanceLabel' | transloco }}
-        <input
-          type="number"
-          [min]="distanceMinKm"
-          [max]="distanceMaxKm"
-          step="1"
-          [value]="loopKm()"
-          (input)="loopKm.set(+$any($event.target).value)"
-        />
-      </label>
-      }
-      <label class="loop-length">
-        {{ 'planner.loop.ascentLabel' | transloco }}
-        <input
-          type="number"
-          min="0"
-          [max]="ascentMax"
-          step="100"
-          [placeholder]="'planner.loop.ascentAny' | transloco"
-          [value]="loopAscent()"
-          (input)="loopAscent.set($any($event.target).value)"
-        />
-      </label>
-      <label class="loop-length">
-        {{ 'planner.loop.directionLabel' | transloco }}
-        <select
-          class="loop-direction"
-          (change)="loopDirection.set($any($event.target).value)"
-        >
-          <option value="" [selected]="loopDirection() === ''">
-            {{ 'planner.loop.directions.any' | transloco }}
-          </option>
-          @for (direction of directions; track direction) {
-          <option
-            [value]="direction"
-            [selected]="loopDirection() === direction"
-          >
-            {{ 'planner.loop.directions.' + direction | transloco }}
-          </option>
-          }
-        </select>
-      </label>
-      <label class="loop-length">
-        {{ 'planner.alternatives.label' | transloco }}
-        <select class="loop-alternatives" (change)="selectAlternatives($event)">
-          @for (count of alternativeChoices; track count) {
-          <option [value]="count" [selected]="count === store.alternatives()">
-            {{ format.number(count) }}
-          </option>
-          }
-        </select>
-      </label>
-      <button
-        type="button"
-        class="loop-choice loop-choice--action"
-        (click)="drawLoopByDistance()"
-      >
-        <strong>{{ 'planner.loop.draw' | transloco }}</strong>
-      </button>
-      }
-      <button
-        type="button"
-        class="loop-cancel"
-        (click)="loopDialogOpen.set(false)"
-      >
-        {{ 'planner.loop.cancel' | transloco }}
-      </button>
     </div>
-  </div>
+    @if (loopBy() === 'duration') {
+    <label class="loop-length">
+      {{ 'planner.loop.durationLabel' | transloco }}
+      <input
+        type="number"
+        min="10"
+        max="1200"
+        step="15"
+        [value]="loopMinutes()"
+        (input)="loopMinutes.set(+$any($event.target).value)"
+      />
+    </label>
+    <label class="loop-length">
+      {{ 'planner.loop.speedLabel' | transloco }}
+      <input
+        type="number"
+        min="3"
+        max="60"
+        step="1"
+        [value]="loopSpeed()"
+        (change)="setLoopSpeed($any($event.target).value)"
+      />
+    </label>
+    <p class="loop-estimate">
+      {{ 'planner.loop.durationEstimate' | transloco: { km:
+      loopKmFromDuration().toFixed(1) } }}
+    </p>
+    } @else {
+    <label class="loop-length">
+      {{ 'planner.loop.distanceLabel' | transloco }}
+      <input
+        type="number"
+        [min]="distanceMinKm"
+        [max]="distanceMaxKm"
+        step="1"
+        [value]="loopKm()"
+        (input)="loopKm.set(+$any($event.target).value)"
+      />
+    </label>
+    }
+    <label class="loop-length">
+      {{ 'planner.loop.ascentLabel' | transloco }}
+      <input
+        type="number"
+        min="0"
+        [max]="ascentMax"
+        step="100"
+        [placeholder]="'planner.loop.ascentAny' | transloco"
+        [value]="loopAscent()"
+        (input)="loopAscent.set($any($event.target).value)"
+      />
+    </label>
+    <label class="loop-length">
+      {{ 'planner.loop.directionLabel' | transloco }}
+      <select
+        class="loop-direction"
+        (change)="loopDirection.set($any($event.target).value)"
+      >
+        <option value="" [selected]="loopDirection() === ''">
+          {{ 'planner.loop.directions.any' | transloco }}
+        </option>
+        @for (direction of directions; track direction) {
+        <option [value]="direction" [selected]="loopDirection() === direction">
+          {{ 'planner.loop.directions.' + direction | transloco }}
+        </option>
+        }
+      </select>
+    </label>
+    <label class="loop-length">
+      {{ 'planner.alternatives.label' | transloco }}
+      <select class="loop-alternatives" (change)="selectAlternatives($event)">
+        @for (count of alternativeChoices; track count) {
+        <option [value]="count" [selected]="count === store.alternatives()">
+          {{ format.number(count) }}
+        </option>
+        }
+      </select>
+    </label>
+    <button
+      type="button"
+      class="loop-choice loop-choice--action"
+      (click)="drawLoopByDistance()"
+    >
+      <strong>{{ 'planner.loop.draw' | transloco }}</strong>
+    </button>
+    }
+    <button
+      type="button"
+      class="loop-cancel"
+      (click)="loopDialogOpen.set(false)"
+    >
+      {{ 'planner.loop.cancel' | transloco }}
+    </button>
+  </vl-modal>
   }
 
   <section

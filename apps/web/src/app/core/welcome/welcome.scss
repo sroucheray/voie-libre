@@ -2,23 +2,24 @@
   display: contents;
 }
 
+// A native modal dialog: the top layer puts it over the sheet of a phone, and `::backdrop` dims the rest.
 .welcome {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: grid;
-  place-items: center;
-  padding: var(--space-4);
-}
-
-.welcome__backdrop {
-  position: absolute;
-  inset: 0;
+  width: min(32rem, calc(100vw - 2rem));
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
   padding: 0;
   border: 0;
-  border-radius: 0;
-  background: color-mix(in srgb, var(--color-text) 45%, transparent);
-  cursor: default;
+  background: transparent;
+  color: inherit;
+  overflow: visible;
+
+  &[open] {
+    display: flex;
+  }
+
+  &::backdrop {
+    background: color-mix(in srgb, var(--color-text) 45%, transparent);
+  }
 }
 
 .welcome__box {
@@ -26,8 +27,8 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  width: min(32rem, 100%);
-  max-height: 100%;
+  width: 100%;
+  max-height: calc(100dvh - 2rem);
   overflow: hidden;
   background: var(--color-surface);
   border-radius: var(--radius-md);

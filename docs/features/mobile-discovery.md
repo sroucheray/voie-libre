@@ -41,7 +41,7 @@ On 2026-11-14 the author had someone who did not know the app try it on a phone.
 
 One commit per step after lint, build and targeted tests.
 
-- [ ] **1. Pop-ups over the panel.** Reproduce at phone size which pop-ups sit under the sheet; the welcome screen becomes a native modal dialog; fix the others found; specs.
+- [x] **1. Pop-ups over the panel.** Reproduce at phone size which pop-ups sit under the sheet; the welcome screen becomes a native modal dialog; fix the others found; specs.
 - [ ] **2. Words.** New wording of the loop button, the magnet, the dialog and its first choice, in both languages; specs that name the old texts.
 - [ ] **3. Panel on the first visit.** Half height behind the welcome screen, glide to the peek on "Start"; the memory of a first visit; specs.
 - [ ] **4. A handle that says what it is.** Label and chevron at the peek; keys and specs.

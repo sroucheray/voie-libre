@@ -11,6 +11,7 @@ import {
 import { ProfileMini } from './profile-mini';
 import { ShareDialog } from '../sharing/share-dialog';
 import { ShareDialogService } from '../sharing/share-dialog.service';
+import { Modal } from '../core/modal/modal';
 import { VerticalSwipe } from '../core/gestures/vertical-swipe';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
@@ -120,6 +121,7 @@ const SHEET_PEEK_REM = 4.25;
 @Component({
   selector: 'vl-planner',
   imports: [
+    Modal,
     MapView,
     NgTemplateOutlet,
     TranslocoPipe,
@@ -449,7 +451,9 @@ export class Planner {
       }
       queueMicrotask(() =>
         this.host.nativeElement
-          .querySelector<HTMLElement>('.loop-dialog button:not([disabled])')
+          .querySelector<HTMLElement>(
+            '.loop-dialog button:not(.close):not([disabled])',
+          )
           ?.focus(),
       );
     });

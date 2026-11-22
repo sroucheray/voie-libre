@@ -1,21 +1,15 @@
 @if (screen.open()) {
-<div class="welcome">
-  <button
-    type="button"
-    class="welcome__backdrop"
-    tabindex="-1"
-    aria-hidden="true"
-    (click)="screen.dismiss()"
-  ></button>
-  <div
-    #box
-    class="welcome__box"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="welcome-title"
-    tabindex="-1"
-    (keydown.escape)="screen.dismiss()"
-  >
+<!-- A native modal dialog: it sits in the top layer, over everything (the sheet of a phone included),
+     with its own backdrop. A click on the dialog itself, outside the box, is a click on the backdrop. -->
+<!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+<dialog
+  #dialog
+  class="welcome"
+  aria-labelledby="welcome-title"
+  (cancel)="$event.preventDefault(); screen.dismiss()"
+  (click)="onBackdrop($event)"
+>
+  <div #box class="welcome__box" tabindex="-1">
     <header class="welcome__header">
       <img src="icons/logo.svg" alt="" width="44" height="44" />
       <div>
@@ -56,5 +50,5 @@
       </div>
     </div>
   </div>
-</div>
+</dialog>
 }
