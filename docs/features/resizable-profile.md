@@ -47,7 +47,7 @@ The author first, on a wide screen (mouse and keyboard). On a phone nothing chan
 One commit per step after lint, build and the targeted tests (`npx nx test web --include='**/planner/elevation-panel.spec.ts'` and the specs of the new files).
 
 - [x] **1. Pure rules.** `profile-height.ts`: limits, share of the window and back, tier of a height, keyboard steps, with its spec.
-- [ ] **2. Storage.** `ProfileHeight` (signal of the share, `localStorage` in try/catch, last open height) with its spec.
+- [x] **2. Storage.** `ProfileHeight` (signal of the share, `localStorage` in try/catch, last open height) with its spec.
 - [ ] **3. The drawer.** `elevation-panel`: the handle (pointer drag, keys, fold toggle, ARIA), the height in place of `open` and of the 45 dvh cap, the chart height from the drawer; En and Fr keys; specs.
 - [ ] **4. The tiers.** The template shows the parts of each tier; specs. Check the `elevation-panel.scss` size budget.
 - [ ] **5. Docs and look.** `docs/implementation.md#elevation-profile`, the one line in `CLAUDE.md`, `CHANGELOG.md` under "Next version", item 13 of `next.md` marked done, the index of this folder, the look in the browser pane; fold this plan into "How it went".
