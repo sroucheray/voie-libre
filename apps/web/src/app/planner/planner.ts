@@ -262,6 +262,13 @@ export class Planner {
     y: number;
   } | null>(null);
 
+  /** The menu of a marker (right click or long press): which point, and at which pixel. */
+  protected readonly pointMenu = signal<{
+    index: number;
+    x: number;
+    y: number;
+  } | null>(null);
+
   /** The dialog that asks how to close the loop. */
   private readonly welcome = inject(WelcomeScreen);
   /**
@@ -455,6 +462,16 @@ export class Planner {
       );
     });
 
+    // The menu of a marker takes the focus when it opens, so the keyboard works at once.
+    effect(() => {
+      if (!this.pointMenu()) return;
+      queueMicrotask(() =>
+        this.host.nativeElement
+          .querySelector<HTMLElement>('.point-menu button')
+          ?.focus(),
+      );
+    });
+
     // The welcome screen of the first visit is closed: the sheet goes down to its peek.
     effect(() => {
       if (this.welcome.open() || !this.opensBehindWelcome) return;
@@ -620,7 +637,8 @@ export class Planner {
         onDragPoint: (index, point) =>
           this.dragTo({ kind: 'move', index, point }),
         onDragInsert: (hit, to) => this.dragInsert(hit, to),
-        onRemovePoint: (index) => this.store.removePoint(index),
+        onPointMenu: (index, screen) =>
+          this.pointMenu.set({ index, x: screen.x, y: screen.y }),
         onHoverRoute: (point) => this.hoverRoute(point),
         ghostAt: (point) => this.ghostAt(point),
       });
@@ -1086,6 +1104,21 @@ export class Planner {
   protected openLoopDialog(): void {
     this.loopStep.set(this.store.points().length >= 2 ? 'choose' : 'distance');
     this.loopDialogOpen.set(true);
+  }
+
+  /** "Continue after this point" is offered on the end of a finished route, and only there. */
+  protected canContinueFrom(index: number): boolean {
+    return this.store.canContinue() && index === this.store.points().length - 1;
+  }
+
+  protected removeFromMenu(index: number): void {
+    this.pointMenu.set(null);
+    this.store.removePoint(index);
+  }
+
+  protected continueFromMenu(): void {
+    this.pointMenu.set(null);
+    this.store.continueRoute();
   }
 
   protected closeLoop(mode?: LoopMode): void {

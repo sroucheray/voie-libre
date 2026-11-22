@@ -109,6 +109,32 @@
     </button>
     }
   </div>
+  } @if (pointMenu(); as pm) {
+  <button
+    type="button"
+    class="map-menu-backdrop"
+    tabindex="-1"
+    aria-hidden="true"
+    (click)="pointMenu.set(null)"
+  ></button>
+  <div
+    class="map-menu point-menu"
+    role="menu"
+    tabindex="-1"
+    [attr.aria-label]="'planner.pointMenu.label' | transloco"
+    [style.left.px]="pm.x"
+    [style.top.px]="pm.y"
+    (keydown.escape)="pointMenu.set(null)"
+  >
+    <button type="button" role="menuitem" (click)="removeFromMenu(pm.index)">
+      {{ 'planner.pointMenu.remove' | transloco }}
+    </button>
+    @if (canContinueFrom(pm.index)) {
+    <button type="button" role="menuitem" (click)="continueFromMenu()">
+      {{ 'planner.pointMenu.continue' | transloco }}
+    </button>
+    }
+  </div>
   } @if (store.removed()) {
   <p class="undo-toast" role="status">
     {{ 'planner.removed.message' | transloco }}

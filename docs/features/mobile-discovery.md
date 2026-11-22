@@ -45,5 +45,5 @@ One commit per step after lint, build and targeted tests.
 - [x] **2. Words.** New wording of the loop button, the magnet, the dialog and its first choice, in both languages; specs that name the old texts.
 - [x] **3. Panel on the first visit.** Half height behind the welcome screen, glide to the peek on "Start"; the memory of a first visit; specs.
 - [x] **4. A handle that says what it is.** Label and chevron at the peek; keys and specs.
-- [ ] **5. Point menu.** The floating menu on a long press and a right click, "Remove" and "Continue after this point"; store action for the continuation; specs.
+- [x] **5. Point menu.** The floating menu on a long press and a right click, "Remove" and "Continue after this point"; store action for the continuation; specs.
 - [ ] **6. Docs and look.** `docs/implementation.md`, the one-liners of `CLAUDE.md`, `CHANGELOG.md` under "Next version", the index and `next.md`, the look in the browser pane; fold this plan into "How it went".

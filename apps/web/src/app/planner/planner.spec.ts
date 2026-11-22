@@ -145,6 +145,29 @@ describe('Planner', () => {
     };
   }
 
+  /** Opens the menu of marker `index` the way the driver does on a right click or a long press. */
+  function openPointMenu(
+    view: Awaited<ReturnType<typeof render>>,
+    index: number,
+  ) {
+    view.driver.handlers.onPointMenu(index, { x: 40, y: 60 });
+    view.fixture.detectChanges();
+    TestBed.tick();
+  }
+  const pointMenuItems = (view: Awaited<ReturnType<typeof render>>) => [
+    ...view.root.querySelectorAll<HTMLButtonElement>('.point-menu button'),
+  ];
+  const chooseInPointMenu = (
+    view: Awaited<ReturnType<typeof render>>,
+    label: string,
+  ) => {
+    pointMenuItems(view)
+      .find((b) => b.textContent?.trim() === label)!
+      .click();
+    view.fixture.detectChanges();
+    TestBed.tick();
+  };
+
   describe('a computation that lasts', () => {
     const answer = {
       geometry: [
@@ -1074,9 +1097,8 @@ describe('Planner', () => {
       const store = TestBed.inject(PlannerStore);
       view.click(3.087, 45.777);
       view.click(3.249, 45.544);
-      view.driver.handlers.onRemovePoint(1);
-      view.fixture.detectChanges();
-      TestBed.tick();
+      openPointMenu(view, 1);
+      chooseInPointMenu(view, 'Remove this point');
       expect(view.text()).toContain('Point removed.');
       (
         view.root.querySelector('.undo-toast button') as HTMLButtonElement
@@ -1090,10 +1112,107 @@ describe('Planner', () => {
       const view = await render();
       const store = TestBed.inject(PlannerStore);
       view.click(3.087, 45.777);
-      view.driver.handlers.onRemovePoint(0);
-      TestBed.tick();
+      openPointMenu(view, 0);
+      chooseInPointMenu(view, 'Remove this point');
       vi.advanceTimersByTime(6100);
       expect(store.removed()).toBeNull();
+    });
+  });
+
+  describe('the menu of a marker', () => {
+    async function finishedRoute() {
+      const view = await render();
+      const store = TestBed.inject(PlannerStore);
+      view.click(3.087, 45.777);
+      view.click(3.249, 45.544);
+      store.finish();
+      view.fixture.detectChanges();
+      return { view, store };
+    }
+    const labels = (view: Awaited<ReturnType<typeof render>>) =>
+      pointMenuItems(view).map((b) => b.textContent?.trim());
+
+    it('removes nothing by itself: the gesture only opens the menu', async () => {
+      const { view, store } = await finishedRoute();
+      openPointMenu(view, 0);
+      expect(store.points()).toHaveLength(2);
+      expect(view.root.querySelector('.point-menu')).not.toBeNull();
+      expect(view.root.querySelector('.point-menu')?.getAttribute('role')).toBe(
+        'menu',
+      );
+    });
+
+    it('offers "Remove this point" on every point, and "Continue after this point" only on the end of a finished route', async () => {
+      const { view } = await finishedRoute();
+      openPointMenu(view, 0);
+      expect(labels(view)).toEqual(['Remove this point']);
+      openPointMenu(view, 1);
+      expect(labels(view)).toEqual([
+        'Remove this point',
+        'Continue after this point',
+      ]);
+    });
+
+    it('does not offer to continue while the route is open, or on a loop', async () => {
+      const view = await render();
+      view.click(3.087, 45.777);
+      view.click(3.249, 45.544);
+      openPointMenu(view, 1);
+      expect(labels(view)).toEqual(['Remove this point']);
+      const store = TestBed.inject(PlannerStore);
+      store.finish();
+      store.closeLoop();
+      view.fixture.detectChanges();
+      openPointMenu(view, 1);
+      expect(labels(view)).toEqual(['Remove this point']);
+    });
+
+    it('removes the point and offers to undo it', async () => {
+      const { view, store } = await finishedRoute();
+      openPointMenu(view, 1);
+      chooseInPointMenu(view, 'Remove this point');
+      expect(store.points()).toHaveLength(1);
+      expect(view.root.querySelector('.point-menu')).toBeNull();
+      expect(view.text()).toContain('Point removed.');
+    });
+
+    it('continues after the end: the route opens again, in one step that Undo takes back', async () => {
+      const { view, store } = await finishedRoute();
+      expect(store.open()).toBe(false);
+      openPointMenu(view, 1);
+      chooseInPointMenu(view, 'Continue after this point');
+      expect(store.open()).toBe(true);
+      expect(store.points()).toHaveLength(2);
+      expect(view.root.querySelector('.point-menu')).toBeNull();
+      store.undo();
+      expect(store.open()).toBe(false);
+    });
+
+    it('closes with Escape or a tap outside, and changes nothing', async () => {
+      const { view, store } = await finishedRoute();
+      openPointMenu(view, 1);
+      view.root
+        .querySelector('.point-menu')!
+        .dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      view.fixture.detectChanges();
+      expect(view.root.querySelector('.point-menu')).toBeNull();
+      openPointMenu(view, 1);
+      view.root.querySelector<HTMLButtonElement>('.map-menu-backdrop')!.click();
+      view.fixture.detectChanges();
+      expect(view.root.querySelector('.point-menu')).toBeNull();
+      expect(store.points()).toHaveLength(2);
+      expect(store.open()).toBe(false);
+    });
+
+    it('is in the language of the app', async () => {
+      const { view } = await finishedRoute();
+      TestBed.inject(LanguageService).use('fr');
+      view.fixture.detectChanges();
+      openPointMenu(view, 1);
+      expect(labels(view)).toEqual([
+        'Supprimer ce point',
+        'Continuer après ce point',
+      ]);
     });
   });
 
@@ -1568,8 +1687,8 @@ describe('Planner', () => {
     view.fixture.detectChanges();
     expect(view.root.querySelector('.points__stop')).toBeNull();
     expect(TestBed.inject(PlannerStore).points()).toHaveLength(2);
-    view.driver.handlers.onRemovePoint(0);
-    view.fixture.detectChanges();
+    openPointMenu(view, 0);
+    chooseInPointMenu(view, 'Remove this point');
     expect(TestBed.inject(PlannerStore).points()).toHaveLength(1);
   });
 

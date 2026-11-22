@@ -53,7 +53,11 @@ export interface PlannerMapHandlers {
   onDragPoint(index: number, point: LngLat): void;
   /** The route is being dragged from `hit` and the pointer is at `to` for now. */
   onDragInsert(hit: LngLat, to: LngLat): void;
-  onRemovePoint(index: number): void;
+  /**
+   * A right click or a long press on marker `index`: its menu is asked for, at `screen` (pixels in
+   * the map). Nothing is removed by the gesture itself.
+   */
+  onPointMenu(index: number, screen: { x: number; y: number }): void;
   /** The pointer is over the selected route (`point`), or left it (`null`). */
   onHoverRoute(point: LngLat | null): void;
   /**

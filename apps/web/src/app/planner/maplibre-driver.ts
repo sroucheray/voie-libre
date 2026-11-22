@@ -792,15 +792,18 @@ export async function createMapLibreDriver(
   map.on('mousemove', onMouseMove);
   ensureLayers();
 
-  /** Right click and long press may both report the same gesture: remove only once. */
-  let removedAt = 0;
-  const requestRemove = (index: number) => {
-    if (Date.now() - removedAt < 800) return;
+  /** Right click and long press may both report the same gesture: ask for the menu only once. */
+  let menuAskedAt = 0;
+  const requestPointMenu = (index: number) => {
+    if (Date.now() - menuAskedAt < 800) return;
     // The marker just put by a long press lies under the finger: the browser's own context menu of
-    // that press must not remove it.
+    // that press must not open the menu of that marker.
     if (isPlacementSettling(placedAt, Date.now())) return;
-    removedAt = Date.now();
-    handlers.onRemovePoint(index);
+    const spec = specs[index];
+    if (!spec) return;
+    menuAskedAt = Date.now();
+    const { x, y } = map.project(spec.lngLat);
+    handlers.onPointMenu(index, { x, y });
   };
 
   const clearMarkers = () => {
@@ -861,12 +864,12 @@ export async function createMapLibreDriver(
         });
         element.append(bubble);
       }
-      // Right click removes the point (the panel offers a button too).
+      // Right click opens the menu of the point (the panel has a remove button too).
       element.addEventListener('contextmenu', (event) => {
         event.preventDefault();
-        requestRemove(index);
+        requestPointMenu(index);
       });
-      // Long press removes it on a touch screen (see the map's own long press above).
+      // Long press opens it on a touch screen (see the map's own long press above).
       let markerPress: ReturnType<typeof setTimeout> | undefined;
       const stopPress = () => {
         clearTimeout(markerPress);
@@ -878,7 +881,7 @@ export async function createMapLibreDriver(
           stopPress();
           markerPress = setTimeout(() => {
             markerPress = undefined;
-            if (!dragging) requestRemove(index);
+            if (!dragging) requestPointMenu(index);
           }, LONG_PRESS_MS);
         },
         { passive: true },

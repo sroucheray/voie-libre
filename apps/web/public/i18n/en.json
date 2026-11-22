@@ -240,6 +240,11 @@
       "setEnd": "Set as end",
       "myPosition": "Use my position"
     },
+    "pointMenu": {
+      "label": "Actions for this point",
+      "remove": "Remove this point",
+      "continue": "Continue after this point"
+    },
     "removed": {
       "message": "Point removed.",
       "undo": "Undo"

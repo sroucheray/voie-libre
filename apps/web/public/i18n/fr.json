@@ -240,6 +240,11 @@
       "setEnd": "Définir comme arrivée",
       "myPosition": "Utiliser ma position"
     },
+    "pointMenu": {
+      "label": "Actions pour ce point",
+      "remove": "Supprimer ce point",
+      "continue": "Continuer après ce point"
+    },
     "removed": {
       "message": "Point supprimé.",
       "undo": "Annuler"
