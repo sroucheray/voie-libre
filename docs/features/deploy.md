@@ -30,7 +30,7 @@ How we check: the smoke test of `deploy.md#plan` step 8, run from the phone and 
 - **Routing area: metropolitan France**, seven BRouter segments: `W5_N40`, `W5_N45`, `E0_N40`, `E0_N45`, `E0_N50`, `E5_N40`, `E5_N45` (about 850 MB; names checked before downloading). The first six were not enough: France goes above 50° N (Lille, Calais, Dunkirk), so `E0_N50` was missing, found on 2026-11-14 when a route in the north answered `datafile E0_N50.rd5 not found`. `scripts/download-segments.sh france` fetches the seven.
 - **Basemap: France**, `basemap.pmtiles` (4.7 GB) with fonts and sprites, built on the server by `scripts/download-basemap.sh` (fallback: `rsync` from the laptop).
 - **Relief: public terrain tiles** (default). The local `relief.pmtiles` is not uploaded.
-- **Sharing stays hidden** (`SHARING_ENABLED` false); the API route stays there.
+- **Sharing is on**: the `SHARING_ENABLED` switch that kept it hidden at first is gone (see [sharing.md](sharing.md)).
 - **Place search** keeps the public Photon server (`GEOCODER_URL`).
 - Secrets (database password) are generated on the server in a `.env` that is never committed.
 

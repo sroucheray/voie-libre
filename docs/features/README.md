@@ -22,7 +22,7 @@ A plan only stays whole while its work is open; when the work is done it is fold
 | [route-panel.md](route-panel.md)                             | A clearer route panel                                                             | done        |
 | [open-route.md](open-route.md)                               | Building a route point by point                                                   | done        |
 | [panel-stops-profile.md](panel-stops-profile.md)             | Stops anywhere and a descriptive profile choice                                   | done        |
-| [profile-colours-selection.md](profile-colours-selection.md) | Descent colours and the selection bubble on the profile                           | in progress |
+| [profile-colours-selection.md](profile-colours-selection.md) | Descent colours and the selection bubble on the profile                           | done        |
 | [route-arrows.md](route-arrows.md)                           | Direction arrows on the route                                                     | done        |
 | [relief-france.md](relief-france.md)                         | The relief for all of France                                                      | done        |
 | [relief-public.md](relief-public.md)                         | The relief from public terrain tiles                                              | done        |
@@ -33,7 +33,7 @@ A plan only stays whole while its work is open; when the work is done it is fold
 | [route-colour.md](route-colour.md)                           | Colour of the route: plain, by surface, by grade                                  | done        |
 | [route-names.md](route-names.md)                             | Names of routes from their places                                                 | done        |
 | [sharing.md](sharing.md)                                     | Sharing routes by link, file and share sheet                                      | done        |
-| [seo.md](seo.md)                                             | Search and sharing metadata                                                       | in progress |
+| [seo.md](seo.md)                                             | Search and sharing metadata                                                       | done        |
 | [search.md](search.md)                                       | Start and end search                                                              | done        |
 | [surface.md](surface.md)                                     | Surface and way type of the route                                                 | done        |
 | [undo.md](undo.md)                                           | Undo and redo                                                                     | done        |

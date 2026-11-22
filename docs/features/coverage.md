@@ -63,6 +63,8 @@ Not checked: touch; the glyphs and sprites offline outside a production build (t
 
 ### Next briefs
 
+Done since: hosting ([deploy.md](deploy.md)), the BRouter segments of France, and the relief ([relief-france.md](relief-france.md), then [relief-public.md](relief-public.md)). Europe is not started.
+
 - Hosting in production (R2 or a VPS), keeping the data up to date.
 - BRouter segments beyond `E0_N45` (Angers to Lyon needs `W5_N45`).
 - Relief for all of France (about 150 Copernicus files, a 1.4 GB archive) and the elevation service that reads them.
