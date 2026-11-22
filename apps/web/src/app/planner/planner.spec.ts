@@ -14,6 +14,10 @@ import { provideInMemoryRouteStore } from '../../testing/in-memory-route-store';
 import { API_CLIENT } from '../core/api/api-client';
 import { LanguageService } from '../core/i18n/language.service';
 import { COMPUTING_DELAY_MS, LIVE_DRAG_INTERVAL_MS, Planner } from './planner';
+import {
+  WELCOME_SEEN_KEY,
+  WelcomeScreen,
+} from '../core/welcome/welcome-screen';
 import { PlannerStore } from './planner-store';
 import { ShareDialogService } from '../sharing/share-dialog.service';
 import { WAY_TILES, type Way, type WayTileReader } from '../core/map/way-tiles';
@@ -438,6 +442,63 @@ describe('Planner', () => {
   describe('phone sheet', () => {
     const panel = (view: Awaited<ReturnType<typeof render>>) =>
       view.root.querySelector('.panel') as HTMLElement;
+
+    describe('on the first visit', () => {
+      const phone = (matches: boolean) =>
+        vi.stubGlobal('matchMedia', (query: string) => ({
+          matches: matches && query.includes('max-width'),
+          media: query,
+          addEventListener: () => undefined,
+          removeEventListener: () => undefined,
+        }));
+      afterEach(() => {
+        vi.unstubAllGlobals();
+        localStorage.removeItem(WELCOME_SEEN_KEY);
+      });
+
+      it('starts half open behind the welcome screen and glides down to its peek when it is closed', async () => {
+        localStorage.removeItem(WELCOME_SEEN_KEY);
+        phone(true);
+        const view = await render();
+        expect(panel(view).classList).toContain('panel--half');
+        TestBed.inject(WelcomeScreen).dismiss();
+        TestBed.tick();
+        view.fixture.detectChanges();
+        expect(panel(view).classList).toContain('panel--peek');
+      });
+
+      it('starts at its peek when the welcome screen was seen already', async () => {
+        localStorage.setItem(WELCOME_SEEN_KEY, '1');
+        phone(true);
+        const view = await render();
+        expect(panel(view).classList).toContain('panel--peek');
+      });
+
+      it('starts at its peek on a wide screen, welcome screen or not', async () => {
+        localStorage.removeItem(WELCOME_SEEN_KEY);
+        phone(false);
+        const view = await render();
+        expect(panel(view).classList).toContain('panel--peek');
+      });
+
+      it('does not move the sheet when the welcome screen is brought back later', async () => {
+        localStorage.removeItem(WELCOME_SEEN_KEY);
+        phone(true);
+        const view = await render();
+        const welcome = TestBed.inject(WelcomeScreen);
+        welcome.dismiss();
+        TestBed.tick();
+        view.root.querySelector<HTMLButtonElement>('.sheet-handle')!.click();
+        view.fixture.detectChanges();
+        expect(panel(view).classList).toContain('panel--half');
+        welcome.show();
+        TestBed.tick();
+        welcome.dismiss();
+        TestBed.tick();
+        view.fixture.detectChanges();
+        expect(panel(view).classList).toContain('panel--half');
+      });
+    });
 
     it('goes peek, half, full and back to peek with taps on the handle', async () => {
       const view = await render();

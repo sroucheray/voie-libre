@@ -11,6 +11,7 @@ import {
 import { ProfileMini } from './profile-mini';
 import { ShareDialog } from '../sharing/share-dialog';
 import { ShareDialogService } from '../sharing/share-dialog.service';
+import { WelcomeScreen } from '../core/welcome/welcome-screen';
 import { Modal } from '../core/modal/modal';
 import { VerticalSwipe } from '../core/gestures/vertical-swipe';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
@@ -262,10 +263,21 @@ export class Planner {
   } | null>(null);
 
   /** The dialog that asks how to close the loop. */
+  private readonly welcome = inject(WelcomeScreen);
+  /**
+   * On a phone, the very first visit shows the sheet half open behind the welcome screen: closing the
+   * screen lets it glide down to its peek, which shows that it can be pulled.
+   */
+  private opensBehindWelcome =
+    this.welcome.open() &&
+    typeof matchMedia === 'function' &&
+    matchMedia('(max-width: 40rem)').matches;
   /** The panel's section, and (on a phone) whether the bottom sheet is open. */
   protected readonly tab = signal<'route' | 'saved'>('route');
   /** The height of the sheet on a phone: peek (handle and summary), half or full. */
-  protected readonly sheetState = signal<SheetState>('peek');
+  protected readonly sheetState = signal<SheetState>(
+    this.opensBehindWelcome ? 'half' : 'peek',
+  );
   /** The route the one-line summary of the closed sheet is about: the selected alternative, if any. */
   protected readonly peekRoute = computed(
     () => this.store.routes()[this.store.selectedIndex()] ?? null,
@@ -441,6 +453,13 @@ export class Planner {
           .querySelector<HTMLElement>('.map-menu button')
           ?.focus(),
       );
+    });
+
+    // The welcome screen of the first visit is closed: the sheet goes down to its peek.
+    effect(() => {
+      if (this.welcome.open() || !this.opensBehindWelcome) return;
+      this.opensBehindWelcome = false;
+      untracked(() => this.sheetState.set('peek'));
     });
 
     // The dialog takes the focus when it opens, so the keyboard works at once.
