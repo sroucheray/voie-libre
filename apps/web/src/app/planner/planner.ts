@@ -119,6 +119,9 @@ function readPanelWidth(): number | null {
 /** The height of the sheet when only its handle and summary show, in rem (see planner.scss). */
 const SHEET_PEEK_REM = 4.25;
 
+/** How long the half-open sheet of a phone waits, once the welcome screen is gone and the map loaded, before it goes down. */
+const SHEET_AUTO_LOWER_MS = 1000;
+
 @Component({
   selector: 'vl-planner',
   imports: [
@@ -272,18 +275,18 @@ export class Planner {
   /** The dialog that asks how to close the loop. */
   private readonly welcome = inject(WelcomeScreen);
   /**
-   * On a phone, the very first visit shows the sheet half open behind the welcome screen: closing the
-   * screen lets it glide down to its peek, which shows that it can be pulled.
+   * On a phone the sheet starts half open, so that it is seen to be there. Once the welcome screen is
+   * gone and the map is loaded it waits a moment and glides down to its peek, which shows that it can
+   * be pulled. Whatever the visitor does to the sheet or in it first cancels that.
    */
-  private opensBehindWelcome =
-    this.welcome.open() &&
+  private autoLower =
     typeof matchMedia === 'function' &&
     matchMedia('(max-width: 40rem)').matches;
   /** The panel's section, and (on a phone) whether the bottom sheet is open. */
   protected readonly tab = signal<'route' | 'saved'>('route');
   /** The height of the sheet on a phone: peek (handle and summary), half or full. */
   protected readonly sheetState = signal<SheetState>(
-    this.opensBehindWelcome ? 'half' : 'peek',
+    this.autoLower ? 'half' : 'peek',
   );
   /** The route the one-line summary of the closed sheet is about: the selected alternative, if any. */
   protected readonly peekRoute = computed(
@@ -472,11 +475,23 @@ export class Planner {
       );
     });
 
-    // The welcome screen of the first visit is closed: the sheet goes down to its peek.
+    // The welcome screen is closed (or was never shown) and the map is there: after a moment the
+    // half-open sheet goes down to its peek.
+    effect((onCleanup) => {
+      if (!this.autoLower || this.welcome.open() || this.driver() === null) {
+        return;
+      }
+      const timer = setTimeout(() => {
+        // The visitor touched the sheet, or something in it, meanwhile: it stays where it is.
+        if (!this.autoLower) return;
+        this.autoLower = false;
+        this.sheetState.set('peek');
+      }, SHEET_AUTO_LOWER_MS);
+      onCleanup(() => clearTimeout(timer));
+    });
+    // The visitor moved the sheet first: it stays where they put it.
     effect(() => {
-      if (this.welcome.open() || !this.opensBehindWelcome) return;
-      this.opensBehindWelcome = false;
-      untracked(() => this.sheetState.set('peek'));
+      if (this.sheetState() !== 'half') this.autoLower = false;
     });
 
     // The dialog takes the focus when it opens, so the keyboard works at once.
@@ -1237,6 +1252,11 @@ export class Planner {
   /** A touch of the map takes the half-open sheet back down, to give the map its room. */
   protected lowerSheet(): void {
     if (this.sheetState() === 'half') this.sheetState.set('peek');
+  }
+
+  /** A touch or a focus in the panel: the visitor is using it, it must not go down by itself. */
+  protected keepSheet(): void {
+    this.autoLower = false;
   }
 
   protected cycleSheet(): void {

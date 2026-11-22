@@ -483,7 +483,7 @@ describe('Planner', () => {
       expect(label()?.textContent?.trim()).toBe('Route');
     });
 
-    describe('on the first visit', () => {
+    describe('when the app has loaded', () => {
       const phone = (matches: boolean) =>
         vi.stubGlobal('matchMedia', (query: string) => ({
           matches: matches && query.includes('max-width'),
@@ -491,51 +491,87 @@ describe('Planner', () => {
           addEventListener: () => undefined,
           removeEventListener: () => undefined,
         }));
+      const wait = async (
+        view: Awaited<ReturnType<typeof render>>,
+        ms: number,
+      ) => {
+        await vi.advanceTimersByTimeAsync(ms);
+        TestBed.tick();
+        view.fixture.detectChanges();
+      };
       afterEach(() => {
         vi.unstubAllGlobals();
         localStorage.removeItem(WELCOME_SEEN_KEY);
       });
 
-      it('starts half open behind the welcome screen and glides down to its peek when it is closed', async () => {
-        localStorage.removeItem(WELCOME_SEEN_KEY);
-        phone(true);
-        const view = await render();
-        expect(panel(view).classList).toContain('panel--half');
-        TestBed.inject(WelcomeScreen).dismiss();
-        TestBed.tick();
-        view.fixture.detectChanges();
-        expect(panel(view).classList).toContain('panel--peek');
-      });
-
-      it('starts at its peek when the welcome screen was seen already', async () => {
+      it('starts half open on a phone and goes down to its peek a second after the map is loaded', async () => {
         localStorage.setItem(WELCOME_SEEN_KEY, '1');
         phone(true);
         const view = await render();
+        expect(panel(view).classList).toContain('panel--half');
+        await wait(view, 900);
+        expect(panel(view).classList).toContain('panel--half');
+        await wait(view, 200);
         expect(panel(view).classList).toContain('panel--peek');
       });
 
-      it('starts at its peek on a wide screen, welcome screen or not', async () => {
+      it('waits behind the welcome screen, and goes down a second after it is closed', async () => {
+        localStorage.removeItem(WELCOME_SEEN_KEY);
+        phone(true);
+        const view = await render();
+        await wait(view, 5000);
+        expect(panel(view).classList).toContain('panel--half');
+        TestBed.inject(WelcomeScreen).dismiss();
+        await wait(view, 900);
+        expect(panel(view).classList).toContain('panel--half');
+        await wait(view, 200);
+        expect(panel(view).classList).toContain('panel--peek');
+      });
+
+      it('stays where the visitor put it when they touch it before it goes down', async () => {
+        localStorage.setItem(WELCOME_SEEN_KEY, '1');
+        phone(true);
+        const view = await render();
+        view.root.querySelector<HTMLButtonElement>('.sheet-handle')!.click();
+        view.fixture.detectChanges();
+        await wait(view, 2000);
+        expect(panel(view).classList).toContain('panel--full');
+      });
+
+      it('stays half open when the visitor presses or focuses something in it first', async () => {
+        localStorage.setItem(WELCOME_SEEN_KEY, '1');
+        phone(true);
+        const view = await render();
+        panel(view).dispatchEvent(
+          new PointerEvent('pointerdown', { bubbles: true }),
+        );
+        await wait(view, 2000);
+        expect(panel(view).classList).toContain('panel--half');
+      });
+
+      it('starts at its peek on a wide screen', async () => {
         localStorage.removeItem(WELCOME_SEEN_KEY);
         phone(false);
         const view = await render();
         expect(panel(view).classList).toContain('panel--peek');
+        TestBed.inject(WelcomeScreen).dismiss();
+        await wait(view, 2000);
+        expect(panel(view).classList).toContain('panel--peek');
       });
 
       it('does not move the sheet when the welcome screen is brought back later', async () => {
-        localStorage.removeItem(WELCOME_SEEN_KEY);
+        localStorage.setItem(WELCOME_SEEN_KEY, '1');
         phone(true);
         const view = await render();
-        const welcome = TestBed.inject(WelcomeScreen);
-        welcome.dismiss();
-        TestBed.tick();
+        await wait(view, 1100);
         view.root.querySelector<HTMLButtonElement>('.sheet-handle')!.click();
         view.fixture.detectChanges();
         expect(panel(view).classList).toContain('panel--half');
+        const welcome = TestBed.inject(WelcomeScreen);
         welcome.show();
-        TestBed.tick();
+        await wait(view, 100);
         welcome.dismiss();
-        TestBed.tick();
-        view.fixture.detectChanges();
+        await wait(view, 2000);
         expect(panel(view).classList).toContain('panel--half');
       });
     });

@@ -309,6 +309,8 @@
     [style.height.px]="sheetDragHeight()"
     [style.--panel-width]="panelWidth() === null ? null : panelWidth() + 'px'"
     [attr.aria-label]="'planner.title' | transloco"
+    (pointerdown)="keepSheet()"
+    (focusin)="keepSheet()"
   >
     <!-- On a phone the panel is a bottom sheet: this handle drags it, a tap or the arrow keys change its height. -->
     <button
