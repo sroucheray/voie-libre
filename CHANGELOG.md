@@ -2,7 +2,7 @@
 
 What changed in each version, written for the people who use the app. The newest comes first. The code, the reasons behind each change and the technical notes are in [docs/features](docs/features/README.md).
 
-## Next version
+## 0.5.0 — November 22, 2026
 
 - **Clearer on a phone.** The welcome screen and the loop window now open over the bottom panel, with a dimmed background. The panel starts half open so you can see it is there, then slides down by itself a second after the map has loaded; touch it first and it stays where you put it.
 - **"Go back to the start".** The button, the start marker and the window that used to say "Close the loop" now say "Go back to the start", and its first choice reads "Along your stops".
