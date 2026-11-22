@@ -196,10 +196,10 @@
     "loop": {
       "make": "Faire une boucle",
       "makeHint": "Tracer une boucle d'une longueur donnée depuis le départ.",
-      "close": "Boucler le parcours",
+      "close": "Retourner au départ",
       "closeHint": "Revenir au départ en suivant vos étapes, ou par un autre chemin.",
-      "hint": "Fermer la boucle",
-      "back": "Retour au départ",
+      "hint": "Retourner au départ",
+      "back": "Par vos étapes",
       "backDescription": "L'arrivée est placée sur le départ. Le parcours suit vos étapes.",
       "avoid": "Éviter le même chemin au retour",
       "avoidDescription": "Aller jusqu'à votre dernière étape, puis revenir par d'autres routes quand c'est possible.",

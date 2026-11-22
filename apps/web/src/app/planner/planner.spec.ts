@@ -545,18 +545,18 @@ describe('Planner', () => {
   });
 
   describe('loop', () => {
-    it('offers to close the loop on the start marker, even before there is an end', async () => {
+    it('offers to go back to the start on the start marker, even before there is an end', async () => {
       const view = await render();
       view.click(3.087, 45.777);
       TestBed.tick();
-      expect(view.driver.markers[0].closable).toBe('Close the loop');
+      expect(view.driver.markers[0].closable).toBe('Go back to the start');
       view.click(3.249, 45.544);
       TestBed.tick();
-      expect(view.driver.markers[0].closable).toBe('Close the loop');
+      expect(view.driver.markers[0].closable).toBe('Go back to the start');
       expect(view.driver.markers[1].closable).toBeUndefined();
     });
 
-    it('says "Make a loop" with just a start and "Close the loop" with a route, with a hint for each', async () => {
+    it('says "Make a loop" with just a start and "Go back to the start" with a route, with a hint for each', async () => {
       const view = await render();
       view.click(3.087, 45.777);
       view.fixture.detectChanges();
@@ -590,7 +590,7 @@ describe('Planner', () => {
 
       view.click(3.249, 45.544);
       view.fixture.detectChanges();
-      expect(title()).toBe('Close the loop');
+      expect(title()).toBe('Go back to the start');
       expect(hint()).toBe(
         'Return to the start along your stops, or by another way.',
       );
@@ -598,7 +598,7 @@ describe('Planner', () => {
       view.fixture.detectChanges();
       expect(
         view.root.querySelector('.loop-dialog h2')?.textContent?.trim(),
-      ).toBe('Close the loop');
+      ).toBe('Go back to the start');
     });
 
     it('speaks French too', async () => {
@@ -613,7 +613,7 @@ describe('Planner', () => {
       view.click(3.249, 45.544);
       view.fixture.detectChanges();
       expect(view.root.querySelector('.loop__title')?.textContent?.trim()).toBe(
-        'Boucler le parcours',
+        'Retourner au départ',
       );
     });
 
