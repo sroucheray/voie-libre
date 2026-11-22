@@ -287,10 +287,10 @@ describe('Saved routes', () => {
     it('credits the elevation source: SRTM for a planned route, kept when saved and reopened', async () => {
       const view = await render();
       await view.plan();
-      // The profile starts folded: open it to read its credit.
+      // The profile starts folded: open it as tall as it goes to read its credit.
       view.root
-        .querySelector<HTMLButtonElement>('vl-elevation-panel header button')
-        ?.click();
+        .querySelector<HTMLElement>('vl-elevation-panel .handle')
+        ?.dispatchEvent(new KeyboardEvent('keydown', { key: 'End' }));
       await view.settle();
       expect(
         view.root.querySelector('.profile .source')?.textContent,
@@ -1551,10 +1551,10 @@ describe('Saved routes', () => {
       const [saved] = await routeStore.list();
       expect(saved.ascentMeters).toBe(20);
       expect(saved.elevationSource).toBe('copernicus');
-      // The profile starts folded: open it to read its credit.
+      // The profile starts folded: open it as tall as it goes to read its credit.
       view.root
-        .querySelector<HTMLButtonElement>('vl-elevation-panel header button')
-        ?.click();
+        .querySelector<HTMLElement>('vl-elevation-panel .handle')
+        ?.dispatchEvent(new KeyboardEvent('keydown', { key: 'End' }));
       await view.settle();
       expect(
         view.root.querySelector('.profile .source')?.textContent,
