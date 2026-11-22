@@ -18,6 +18,7 @@ A plan only stays whole while its work is open; when the work is done it is fold
 | [map-interaction.md](map-interaction.md)                     | Map interaction                                                                   | done        |
 | [milestone-1.md](milestone-1.md)                             | Milestone 1: the foundation of the app                                            | done        |
 | [next.md](next.md)                                           | Backlog of 2026-11-12                                                             | open        |
+| [mobile-discovery.md](mobile-discovery.md)                   | A phone app that is easier to discover                                            | open        |
 | [mobile-sheet.md](mobile-sheet.md)                           | The panel as a real sheet on a phone                                              | done        |
 | [route-panel.md](route-panel.md)                             | A clearer route panel                                                             | done        |
 | [open-route.md](open-route.md)                               | Building a route point by point                                                   | done        |
