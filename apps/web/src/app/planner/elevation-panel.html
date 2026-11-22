@@ -39,11 +39,15 @@
   </header>
 
   @if (open()) {
-  <div class="body">
+  <!-- What shows depends on the height: low, the thin curve and the cursor figure; medium, the axes,
+       the grade bands and the distances; tall, everything else (surface, legends, stretch figures). -->
+  <div class="body" [class.body--low]="tier() === 'low'">
+    @if (tier() !== 'low') {
     <div class="axis">
       <span>{{ format.elevation(p.maxElevation) }}</span>
       <span>{{ format.elevation(p.minElevation) }}</span>
     </div>
+    }
     <div
       class="plot"
       role="img"
@@ -61,9 +65,9 @@
         preserveAspectRatio="none"
         aria-hidden="true"
       >
-        @for (area of paths()!.areas; track $index) {
+        @if (tier() !== 'low') { @for (area of paths()!.areas; track $index) {
         <path [class]="'area area--' + area.band" [attr.d]="area.d" />
-        }
+        } }
         <path class="line" [attr.d]="paths()!.line" />
       </svg>
       @if (stretch(); as s) {
@@ -72,7 +76,8 @@
         [style.left.%]="s.left"
         [style.width.%]="s.width"
       ></div>
-      <!-- The figures of the stretch and the zoom button, by the selection. -->
+      <!-- The figures of the stretch and the zoom button, by the selection (tall drawer only). -->
+      @if (tier() === 'tall') {
       <div
         class="bubble"
         [class.bubble--start]="s.align === 'start'"
@@ -98,7 +103,7 @@
           <vl-icon name="zoomIn" />
         </button>
       </div>
-      } @if (cursor(); as c) {
+      } } @if (cursor(); as c) {
       <div class="cursor" [style.left.%]="cursorLeft()"></div>
       <div
         class="tooltip"
@@ -112,7 +117,7 @@
       </div>
       }
     </div>
-    @if (surface(); as s) {
+    @if (tier() === 'tall' && surface(); as s) {
     <div class="surface" aria-hidden="true">
       @for (run of s.runs; track $index) {
       <span
@@ -123,11 +128,12 @@
       ></span>
       }
     </div>
-    }
+    } @if (tier() !== 'low') {
     <div class="distances">
       <span>{{ format.distance(0) }}</span>
       <span>{{ format.distance(p.totalDistance) }}</span>
     </div>
+    } @if (tier() === 'tall') {
     <div class="details">
       <ul class="legend" [attr.aria-label]="'profile.legend' | transloco">
         @for (item of legend; track item.band) {
@@ -184,6 +190,14 @@
     </p>
     } @if (store.elevationSource(); as source) {
     <p class="source">{{ 'profile.source.' + source | transloco }}</p>
+    } } @else {
+    <!-- Without the details, the stretch is still told to screen readers. -->
+    <p class="visually-hidden" role="status">
+      @if (stretch(); as s) { {{ 'profile.selection' | transloco : { distance:
+      format.distance(s.stats.distance), ascent:
+      format.elevation(s.stats.ascent), descent:
+      format.elevation(s.stats.descent), grade: grade(s.stats) } }} }
+    </p>
     }
   </div>
   }

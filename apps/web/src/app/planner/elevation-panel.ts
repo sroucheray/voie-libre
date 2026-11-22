@@ -27,6 +27,7 @@ import {
   heightOfShare,
   shareOfHeight,
   stepHeight,
+  tierOf,
 } from './profile-height';
 import { ProfileHeightStore } from './profile-height-store';
 import { PlannerStore } from './planner-store';
@@ -97,6 +98,11 @@ export class ElevationPanel {
           this.limits(),
         ))
       : null,
+  );
+
+  /** What the drawer shows at its height. */
+  protected readonly tier = computed(() =>
+    tierOf(this.drawerHeight() ?? this.limits().min, this.rem()),
   );
 
   protected readonly maxPercent = Math.round(MAX_SHARE * 100);

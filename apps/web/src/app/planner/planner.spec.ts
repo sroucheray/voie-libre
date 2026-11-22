@@ -1103,9 +1103,7 @@ describe('Planner', () => {
       view.root.querySelector('vl-elevation-panel .profile'),
     ).not.toBeNull();
     // It starts folded: open it to see the cursor.
-    view.root
-      .querySelector<HTMLButtonElement>('vl-elevation-panel header button')
-      ?.click();
+    view.root.querySelector<HTMLElement>('vl-elevation-panel header')?.click();
     view.fixture.detectChanges();
     expect(view.driver.cursor).toBeNull();
 
@@ -1389,10 +1387,10 @@ describe('Planner', () => {
       view.click(3.087, 45.777);
       view.click(3.249, 45.544);
       await view.settle();
-      // The profile starts folded: open it to reach the zoom button.
+      // The profile starts folded: open it as tall as it goes to reach the zoom button.
       view.root
-        .querySelector<HTMLButtonElement>('vl-elevation-panel header button')
-        ?.click();
+        .querySelector<HTMLElement>('vl-elevation-panel .handle')
+        ?.dispatchEvent(new KeyboardEvent('keydown', { key: 'End' }));
       view.fixture.detectChanges();
       const store = TestBed.inject(PlannerStore);
       store.selectStretch([0, 1]);

@@ -29,9 +29,11 @@ async function setup(withRoute = true, surfaces?: string, open = true) {
   const fixture = TestBed.createComponent(ElevationPanel);
   await fixture.whenStable();
   const root = fixture.nativeElement as HTMLElement;
-  // It starts folded: most tests look at the open profile.
+  // It starts folded: most tests look at the whole profile, so open it as tall as it goes.
   if (open && withRoute) {
-    root.querySelector<HTMLElement>('header')?.click();
+    root
+      .querySelector<HTMLElement>('.handle')
+      ?.dispatchEvent(new KeyboardEvent('keydown', { key: 'End' }));
     await fixture.whenStable();
   }
   return { store, fixture, root };
@@ -507,6 +509,89 @@ describe('ElevationPanel', () => {
       expect(host(fixture).style.height).toBe(
         `${Math.round(0.6 * windowHeight())}px`,
       );
+    });
+  });
+  describe('content by height', () => {
+    const open = async (height: number) => {
+      const made = await setup(true, 'pppppp' + 'uuu' + 's', false);
+      const el = made.root.querySelector<HTMLElement>('.handle')!;
+      const bar = 3.75 * 16;
+      el.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          clientY: 1000,
+          button: 0,
+          bubbles: true,
+        }),
+      );
+      el.dispatchEvent(
+        new PointerEvent('pointermove', {
+          clientY: 1000 - (height - bar),
+          bubbles: true,
+        }),
+      );
+      el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+      await made.fixture.whenStable();
+      return made;
+    };
+    const has = (root: HTMLElement, selector: string) =>
+      root.querySelector(selector) !== null;
+
+    it('shows only the thin curve and the cursor figure when low', async () => {
+      const { root, store, fixture } = await open(120);
+      expect(has(root, 'path.line')).toBe(true);
+      expect(has(root, 'path.area')).toBe(false);
+      for (const part of [
+        '.axis',
+        '.distances',
+        '.surface',
+        '.details',
+        '.surface-legend',
+        '.source',
+      ]) {
+        expect(has(root, part)).toBe(false);
+      }
+      store.cursor.set(5);
+      await fixture.whenStable();
+      expect(has(root, '.tooltip')).toBe(true);
+    });
+
+    it('adds the axes, the grade bands and the distances when medium', async () => {
+      const { root } = await open(250);
+      expect(has(root, '.axis')).toBe(true);
+      expect(has(root, 'path.area')).toBe(true);
+      expect(has(root, '.distances')).toBe(true);
+      for (const part of ['.surface', '.details', '.surface-legend']) {
+        expect(has(root, part)).toBe(false);
+      }
+    });
+
+    it('still highlights a selected stretch when medium, without the bubble', async () => {
+      const { root, store, fixture } = await open(250);
+      store.selectStretch([2, 6]);
+      await fixture.whenStable();
+      expect(has(root, '.selection')).toBe(true);
+      expect(has(root, '.bubble')).toBe(false);
+      // Screen readers are still told.
+      expect(
+        root.querySelector('[role="status"].visually-hidden')!.textContent,
+      ).toContain('Selection');
+    });
+
+    it('shows the surface, the legends, the stretch figures and the source when tall', async () => {
+      const { root, store, fixture } = await open(460);
+      store.selectStretch([2, 6]);
+      await fixture.whenStable();
+      for (const part of [
+        '.axis',
+        'path.area',
+        '.distances',
+        '.surface',
+        '.details',
+        '.surface-legend',
+        '.bubble',
+      ]) {
+        expect(has(root, part)).toBe(true);
+      }
     });
   });
 });
