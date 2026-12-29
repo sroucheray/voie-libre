@@ -2,6 +2,10 @@
 
 What changed in each version, written for the people who use the app. The newest comes first. The code, the reasons behind each change and the technical notes are in [docs/features](docs/features/README.md).
 
+## Next version
+
+- **Climb of an imported route now works.** A GPX file without elevation could not get its climb calculated on the website, so it could not be shared either. "Calculate the climb" now finds the elevations, the route shows its profile, and it can be shared.
+
 ## 0.5.0 — November 22, 2026
 
 - **Clearer on a phone.** The welcome screen and the loop window now open over the bottom panel, with a dimmed background. The panel starts half open so you can see it is there, then slides down by itself a second after the map has loaded; touch it first and it stays where you put it.

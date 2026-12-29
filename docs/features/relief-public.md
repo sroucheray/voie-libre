@@ -46,6 +46,6 @@ Not checked: touch; the hillshade in Europe outside France (the source is global
 
 Left as it is:
 
-- The API's elevation service (climb of an imported route) still reads the Copernicus files: 4.6 GB on the API host. To drop them, read the terrain tiles instead (less precise).
+- The API's elevation service (climb of an imported route) first kept reading the Copernicus files, which are not on the production server: the climb of an imported GPX without elevation could not be computed there, so it could not be shared either (found on 2026-12-29). It now reads the same public terrain tiles by default (`ELEVATION_SOURCE`, `TERRAIN_TILES_URL`), and the Copernicus files are an option; see [docs/implementation.md#relief](../implementation.md#relief).
 - `relief.pmtiles` (1.65 GB) and the Copernicus files stay on disk, unused by default.
 - The terrain tiles are a public server without any promise; the local source is the way out if it ever goes away.
