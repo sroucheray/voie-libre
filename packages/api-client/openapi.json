@@ -555,7 +555,7 @@
     "/elevation": {
       "post": {
         "operationId": "getElevations",
-        "summary": "Ground elevation of points, from local terrain data",
+        "summary": "Ground elevation of points, from terrain data",
         "tags": ["relief"],
         "requestBody": {
           "required": true,
@@ -598,8 +598,21 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "required": ["elevations"],
+                  "required": ["source", "elevations"],
                   "properties": {
+                    "source": {
+                      "description": "The data the elevations were read from: Copernicus GLO-30 tiles or the public terrain tiles.",
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": ["copernicus"]
+                        },
+                        {
+                          "type": "string",
+                          "enum": ["terrain"]
+                        }
+                      ]
+                    },
                     "elevations": {
                       "description": "Ground elevation in meters per point, in order; null where there is no data.",
                       "type": "array",

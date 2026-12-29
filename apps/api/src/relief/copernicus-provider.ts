@@ -32,6 +32,8 @@ export function tileFileName(lon: number, lat: number): string {
  * Data: Copernicus DEM GLO-30, provided under COPERNICUS by the European Union and ESA.
  */
 export class CopernicusElevationProvider implements ElevationProvider {
+  readonly source = 'copernicus' as const;
+
   private readonly tiles = new Map<string, Promise<Tile | null>>();
 
   constructor(private readonly directory: string) {}

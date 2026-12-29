@@ -11,7 +11,7 @@ describe('POST /elevation', () => {
 
   const start = async (env: NodeJS.ProcessEnv = {}) => {
     elevations = jest.fn(async (points: unknown[]) => points.map(() => 123.4));
-    const elevation: ElevationProvider = { elevations };
+    const elevation: ElevationProvider = { source: 'terrain', elevations };
     server = await buildApp({
       config: loadConfig(env),
       db: {
@@ -46,7 +46,10 @@ describe('POST /elevation', () => {
       ],
     });
     expect(response.statusCode).toBe(200);
-    expect(response.json()).toEqual({ elevations: [402.5, null] });
+    expect(response.json()).toEqual({
+      source: 'terrain',
+      elevations: [402.5, null],
+    });
     expect(elevations).toHaveBeenCalledWith([
       { lon: 3.087, lat: 45.777 },
       { lon: 40, lat: 10 },

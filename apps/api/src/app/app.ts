@@ -36,7 +36,10 @@ export async function buildApp({
   config,
   db,
   routing,
-  elevation = { elevations: async (points) => points.map(() => null) },
+  elevation = {
+    source: 'terrain',
+    elevations: async (points) => points.map(() => null),
+  },
   geocoder = {
     name: 'none',
     search: async () => [],

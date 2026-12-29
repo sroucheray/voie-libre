@@ -18,6 +18,10 @@ const ElevationRequest = Type.Object({
 });
 
 const ElevationResponse = Type.Object({
+  source: Type.Union([Type.Literal('copernicus'), Type.Literal('terrain')], {
+    description:
+      'The data the elevations were read from: Copernicus GLO-30 tiles or the public terrain tiles.',
+  }),
   elevations: Type.Array(Type.Union([Type.Number(), Type.Null()]), {
     description:
       'Ground elevation in meters per point, in order; null where there is no data.',
@@ -60,14 +64,17 @@ export const elevationRoutes: FastifyPluginAsyncTypebox<
       schema: {
         operationId: 'getElevations',
         tags: ['relief'],
-        summary: 'Ground elevation of points, from local terrain data',
+        summary: 'Ground elevation of points, from terrain data',
         body: ElevationRequest,
         response: { 200: ElevationResponse, 400: ApiError, 503: ApiError },
       },
     },
     async (request, reply) => {
       try {
-        return { elevations: await elevation.elevations(request.body.points) };
+        return {
+          source: elevation.source,
+          elevations: await elevation.elevations(request.body.points),
+        };
       } catch (error) {
         request.log.error(error, 'elevation provider failed');
         return reply.code(503).send({

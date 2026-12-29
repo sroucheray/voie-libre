@@ -1,3 +1,5 @@
+import { DEFAULT_TERRAIN_TILES_URL } from '../relief/terrain-tile-fetcher';
+
 /** Runtime configuration, read from environment variables only (no secret in the repository). */
 export interface Config {
   host: string;
@@ -26,11 +28,21 @@ export interface Config {
   brouterUrl: string;
   /** Calls sent to BRouter at once: its `MAXTHREADS`, beyond which it kills running requests. */
   brouterMaxConcurrent: number;
-  /** Directory of the Copernicus GLO-30 tiles (see scripts/download-relief.sh). */
+  /** Where `POST /elevation` reads the ground from: the public terrain tiles, or Copernicus GLO-30 files. */
+  elevationSource: 'terrain' | 'copernicus';
+  /** The terrain tiles' URL template (`{z}`, `{x}`, `{y}`); the public AWS ones by default. */
+  terrainTilesUrl: string;
+  /** Directory of the Copernicus GLO-30 tiles (see scripts/download-relief.sh), for `copernicus`. */
   reliefDir: string;
   /** Believe `X-Forwarded-For`: set it only behind a reverse proxy that is the sole way in. */
   trustProxy: boolean;
   logLevel: string;
+}
+
+function elevationSource(value: string | undefined): 'terrain' | 'copernicus' {
+  if (value === undefined || value === '') return 'terrain';
+  if (value === 'terrain' || value === 'copernicus') return value;
+  throw new Error('ELEVATION_SOURCE must be "terrain" or "copernicus"');
 }
 
 function integer(
@@ -107,6 +119,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       env['BROUTER_MAX_CONCURRENT'],
       2,
     ),
+    elevationSource: elevationSource(env['ELEVATION_SOURCE']),
+    terrainTilesUrl: env['TERRAIN_TILES_URL'] || DEFAULT_TERRAIN_TILES_URL,
     reliefDir: env['RELIEF_DIR'] || 'data/relief',
     trustProxy: env['TRUST_PROXY'] === 'true',
     logLevel: env['LOG_LEVEL'] || 'info',

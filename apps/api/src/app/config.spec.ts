@@ -27,6 +27,25 @@ describe('loadConfig', () => {
     expect(loadConfig({ TRUST_PROXY: 'true' }).trustProxy).toBe(true);
   });
 
+  it('reads the elevations from the public terrain tiles unless told otherwise', () => {
+    const config = loadConfig({});
+    expect(config.elevationSource).toBe('terrain');
+    expect(config.terrainTilesUrl).toContain('{z}/{x}/{y}');
+    expect(loadConfig({ ELEVATION_SOURCE: 'copernicus' }).elevationSource).toBe(
+      'copernicus',
+    );
+    expect(
+      loadConfig({ TERRAIN_TILES_URL: 'http://tiles.test/{z}/{x}/{y}.png' })
+        .terrainTilesUrl,
+    ).toBe('http://tiles.test/{z}/{x}/{y}.png');
+  });
+
+  it('rejects an unknown elevation source', () => {
+    expect(() => loadConfig({ ELEVATION_SOURCE: 'srtm' })).toThrow(
+      'ELEVATION_SOURCE',
+    );
+  });
+
   it('rejects a non-numeric port', () => {
     expect(() => loadConfig({ PORT: 'abc' })).toThrow('PORT');
   });

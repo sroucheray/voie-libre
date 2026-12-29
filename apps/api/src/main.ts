@@ -7,6 +7,8 @@ import { loadConfig } from './app/config';
 import { createDatabase } from './db/database';
 import { PhotonProvider } from './geocoding/photon-provider';
 import { CopernicusElevationProvider } from './relief/copernicus-provider';
+import { httpTileFetcher } from './relief/terrain-tile-fetcher';
+import { TerrainTilesElevationProvider } from './relief/terrain-tiles-provider';
 import { BRouterProvider } from './routing/brouter-provider';
 
 // Load a local .env when present (from the project or the workspace root). Real environment wins.
@@ -38,9 +40,12 @@ async function main() {
       undefined,
       config.brouterMaxConcurrent,
     ),
-    elevation: new CopernicusElevationProvider(
-      resolveDirectory(config.reliefDir),
-    ),
+    elevation:
+      config.elevationSource === 'copernicus'
+        ? new CopernicusElevationProvider(resolveDirectory(config.reliefDir))
+        : new TerrainTilesElevationProvider(
+            httpTileFetcher(config.terrainTilesUrl),
+          ),
     geocoder: new PhotonProvider(config.geocoderUrl),
     logger: { level: config.logLevel },
   });

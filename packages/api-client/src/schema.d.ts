@@ -47,7 +47,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Ground elevation of points, from local terrain data */
+    /** Ground elevation of points, from terrain data */
     post: operations['getElevations'];
     delete?: never;
     options?: never;
@@ -368,6 +368,8 @@ export interface operations {
         };
         content: {
           'application/json': {
+            /** @description The data the elevations were read from: Copernicus GLO-30 tiles or the public terrain tiles. */
+            source: 'copernicus' | 'terrain';
             /** @description Ground elevation in meters per point, in order; null where there is no data. */
             elevations: (number | null)[];
           };
