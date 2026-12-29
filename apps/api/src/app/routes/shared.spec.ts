@@ -199,6 +199,45 @@ describe('shared routes', () => {
     });
   });
 
+  describe('GET /p/{id}/preview', () => {
+    it('is a page whose title is the name of the route', async () => {
+      await start();
+      await put(ID);
+      const response = await server.inject({
+        method: 'GET',
+        url: `/p/${ID}/preview`,
+        headers: { 'accept-language': 'fr-FR,fr;q=0.9' },
+      });
+      expect(response.statusCode).toBe(200);
+      expect(response.headers['content-type']).toContain('text/html');
+      expect(response.body).toContain(
+        '<meta property="og:title" content="Col de la Ventouse · Voie Libre">',
+      );
+      expect(response.body).toContain('41.0 km, 399 m de dénivelé');
+      expect(response.body).not.toMatch(/token|hash/i);
+    });
+
+    it('answers 404 with a generic page for an unknown id', async () => {
+      await start();
+      const response = await server.inject({
+        method: 'GET',
+        url: '/p/zzzzzzzz/preview',
+      });
+      expect(response.statusCode).toBe(404);
+      expect(response.body).toContain('no longer shared');
+    });
+
+    it('is not in the public API description', async () => {
+      await start();
+      const spec = (
+        await server.inject({ method: 'GET', url: '/openapi.json' })
+      ).json();
+      expect(Object.keys(spec.paths).some((p) => p.includes('preview'))).toBe(
+        false,
+      );
+    });
+  });
+
   describe('GET /p/{id}', () => {
     it('returns the route as it was shared, with the date it was shared', async () => {
       await start();

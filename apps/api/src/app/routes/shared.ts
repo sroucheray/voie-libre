@@ -11,6 +11,11 @@ import {
   type GpxLanguage,
 } from '@voie-libre/shared';
 import type { SharedRouteStore } from '../../db/shared-routes';
+import {
+  previewLanguage,
+  renderMissingPreview,
+  renderRoutePreview,
+} from './share-preview';
 
 const MAX_POINTS = 20;
 /**
@@ -236,6 +241,27 @@ export const sharedRoutes: FastifyPluginAsyncTypebox<
       const route = await store.get(request.params.id);
       if (!route) return reply.code(404).send(NOT_FOUND);
       return reply.header('cache-control', 'public, max-age=300').send(route);
+    },
+  );
+
+  // For the link-preview robots of messengers and social networks (Caddy sends them here instead of
+  // the app, which they cannot run): the name of the route as the title. Not part of the public API.
+  fastify.get(
+    '/p/:id/preview',
+    { schema: { hide: true, params: IdParams } },
+    async (request, reply) => {
+      const origin = `${request.protocol}://${request.hostname}`;
+      const language = previewLanguage(request.headers['accept-language']);
+      const route = await store.get(request.params.id);
+      return reply
+        .code(route ? 200 : 404)
+        .header('content-type', 'text/html; charset=utf-8')
+        .header('cache-control', 'public, max-age=300')
+        .send(
+          route
+            ? renderRoutePreview(route, origin, language)
+            : renderMissingPreview(origin, language),
+        );
     },
   );
 

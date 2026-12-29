@@ -1,6 +1,8 @@
 # One origin for everything (see docs/features/deploy.md):
 #   /api/*    the API (prefix removed)
 #   /tiles/*  the basemap server (PMTiles, fonts, sprites; prefix removed, Range requests pass)
+#   /p/{id}   for the link-preview robots of messengers and social networks only: a small page from
+#             the API with the name of the route as its title (they cannot run the app)
 #   the rest  the Angular app, with an index.html fallback for its routes
 # SITE_ADDRESS is the domain in production (Caddy then gets a certificate by itself) and ":8080"
 # to try the stack locally over plain HTTP.
@@ -19,6 +21,15 @@
 	# Not compressed here: PMTiles tiles are already compressed and ranges must stay exact.
 	handle_path /tiles/* {
 		reverse_proxy tiles:80
+	}
+
+	@preview {
+		path_regexp preview ^/p/([a-z0-9]+)$
+		header_regexp robot User-Agent (?i)(facebookexternalhit|facebot|twitterbot|slackbot|slack-imgproxy|whatsapp|telegrambot|discordbot|linkedinbot|skypeuripreview|mastodon|signal|applebot|embedly|pinterest|redditbot|vkshare)
+	}
+	handle @preview {
+		rewrite * /p/{re.preview.1}/preview
+		reverse_proxy api:3000
 	}
 
 	handle {

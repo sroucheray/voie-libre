@@ -5,6 +5,7 @@ What changed in each version, written for the people who use the app. The newest
 ## Next version
 
 - **A Running profile.** Next to Road, Gravel and Trail, "Running" plans a run on streets, cycle paths and firm tracks, away from main roads. Trail keeps footpaths and tracks first. Points you place snap to the nearest street or path, loops by duration start from 10 km/h, and an exported course is a running one.
+- **The name of a shared route in the preview.** When you send the link of a shared route in a message or on a social network, the preview now shows the name of the route, with its distance and climb.
 
 ## 0.5.1 — December 29, 2026
 
