@@ -36,14 +36,15 @@ describe('ProfileSelect', () => {
     const { root, radios } = await setup();
     expect(root.querySelector('[role=radiogroup]')).not.toBeNull();
     expect(radios().map((r) => r.querySelector('.title')?.textContent)).toEqual(
-      ['Road', 'Gravel', 'Trail'],
+      ['Road', 'Gravel', 'Running', 'Trail'],
     );
     expect(radios().map((r) => r.getAttribute('aria-checked'))).toEqual([
       'false',
       'true',
       'false',
+      'false',
     ]);
-    expect(radios().map((r) => r.tabIndex)).toEqual([-1, 0, -1]);
+    expect(radios().map((r) => r.tabIndex)).toEqual([-1, 0, -1, -1]);
     expect(root.querySelector('.description')?.textContent?.trim()).toBe(
       'Gravel bike: tracks and quiet roads',
     );
@@ -52,7 +53,7 @@ describe('ProfileSelect', () => {
 
   it('picks a profile on a click and says nothing for the selected one', async () => {
     const { radios, changed } = await setup();
-    radios()[2].click();
+    radios()[3].click();
     radios()[1].click();
     expect(changed).toEqual(['trail']);
   });
@@ -63,7 +64,7 @@ describe('ProfileSelect', () => {
     expect(press('ArrowLeft').defaultPrevented).toBe(true);
     press('Home');
     press('End');
-    expect(changed).toEqual(['trail', 'road', 'road', 'trail']);
+    expect(changed).toEqual(['running', 'road', 'road', 'trail']);
   });
 
   it('leaves the shortcuts of the page alone', async () => {

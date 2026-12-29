@@ -20,6 +20,13 @@ describe('wayLevel', () => {
     expect(wayLevel('gravel', 'footway')).toBeNull();
   });
 
+  it('rates the ways for running: streets and cycle paths are good, main roads to avoid', () => {
+    expect(wayLevel('running', 'residential')).toBe('good');
+    expect(wayLevel('running', 'cycleway')).toBe('good');
+    expect(wayLevel('running', 'tertiary')).toBe('fair');
+    expect(wayLevel('running', 'secondary')).toBe('avoid');
+  });
+
   it('rates the ways for trail running', () => {
     expect(wayLevel('trail', 'footway')).toBe('good');
     expect(wayLevel('trail', 'path')).toBe('good');
@@ -34,7 +41,7 @@ describe('wayLevel', () => {
 
   it('never gives two levels to one way', () => {
     // wayLevel takes the first level that lists a way: the lists must not overlap.
-    for (const profile of ['road', 'gravel', 'trail']) {
+    for (const profile of ['road', 'gravel', 'running', 'trail']) {
       const layers = wayLayers('protomaps', profile);
       const seen = new Set<string>();
       for (const layer of layers) {

@@ -144,6 +144,11 @@ describe('buildFit', () => {
     expect(courseOf(fit)['sport']).toBe('running');
   });
 
+  it('is a running course on the running profile too', async () => {
+    const fit = await parse(buildFit({ ...route, profile: 'running' }));
+    expect(courseOf(fit)['sport']).toBe('running');
+  });
+
   it('writes no altitude and no climb when the elevations are unknown', async () => {
     const fit = await parse(buildFit({ ...route, ascentMeters: null }));
     expect(fit['records']).toHaveLength(4);

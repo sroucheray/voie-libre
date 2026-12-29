@@ -113,9 +113,13 @@
         "title": "Gravel",
         "description": "Gravel bike: tracks and quiet roads"
       },
+      "running": {
+        "title": "Running",
+        "description": "Running: streets, cycle paths and firm tracks"
+      },
       "trail": {
         "title": "Trail",
-        "description": "Running: footpaths and tracks first"
+        "description": "Trail running: footpaths and tracks first"
       }
     },
     "alternatives": {
@@ -277,6 +281,7 @@
     "defaultName": {
       "road": "Road, {{distance}}",
       "gravel": "Gravel, {{distance}}",
+      "running": "Running, {{distance}}",
       "trail": "Trail, {{distance}}"
     },
     "empty": "No saved routes yet. They are kept on this device.",

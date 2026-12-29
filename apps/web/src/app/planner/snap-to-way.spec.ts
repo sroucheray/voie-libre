@@ -22,9 +22,10 @@ const road = way('minor_road', 'residential', [
 ]);
 
 describe('snapsToWays', () => {
-  it('holds for road and gravel, not for trail', () => {
+  it('holds for road, gravel and running, not for trail', () => {
     expect(snapsToWays('road')).toBe(true);
     expect(snapsToWays('gravel')).toBe(true);
+    expect(snapsToWays('running')).toBe(true);
     expect(snapsToWays('trail')).toBe(false);
   });
 });
@@ -49,6 +50,16 @@ describe('usableBy', () => {
     expect(usableBy('gravel', way('path', 'path', []))).toBe(true);
     expect(usableBy('road', way('path', 'track', []))).toBe(false);
     expect(usableBy('road', way('path', 'path', []))).toBe(false);
+  });
+
+  it('lets a runner take footways and firm tracks, but not steps or motorways', () => {
+    expect(usableBy('running', way('minor_road', 'residential', []))).toBe(
+      true,
+    );
+    expect(usableBy('running', way('path', 'footway', []))).toBe(true);
+    expect(usableBy('running', way('path', 'track', []))).toBe(true);
+    expect(usableBy('running', way('path', 'steps', []))).toBe(false);
+    expect(usableBy('running', way('highway', 'motorway', []))).toBe(false);
   });
 
   it('is never true for trail', () => {

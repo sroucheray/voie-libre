@@ -8,7 +8,7 @@ import type { LngLat3 } from '../planner/planner-map-driver';
 /** The parts of a route a FIT course file is built from. */
 export interface FitSource {
   name: string;
-  /** Decides the sport of the course: running for `trail`, cycling otherwise. */
+  /** Decides the sport of the course: running for `trail` and `running`, cycling otherwise. */
   profile: string;
   /** `[longitude, latitude]` of the start, the stops and the end. */
   points: readonly LngLat[];
@@ -272,7 +272,9 @@ export function buildFit(
     start,
   ]);
   writer.write(COURSE, [
-    route.profile === 'trail' ? SPORT_RUNNING : SPORT_CYCLING,
+    route.profile === 'trail' || route.profile === 'running'
+      ? SPORT_RUNNING
+      : SPORT_CYCLING,
     route.name,
   ]);
   for (let lap = 0; lap < count; lap++) {

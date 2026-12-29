@@ -22,12 +22,27 @@ const GRAVEL_PATHS: readonly string[] = [
   'bridleway',
 ];
 
+/** Paths a runner takes on top of those: footways and firm tracks. */
+const RUNNING_PATHS: readonly string[] = [
+  ...ROAD_PATHS,
+  'footway',
+  'pedestrian',
+  'track',
+  'path',
+];
+
+const PATHS_BY_PROFILE: Record<string, readonly string[]> = {
+  road: ROAD_PATHS,
+  gravel: GRAVEL_PATHS,
+  running: RUNNING_PATHS,
+};
+
 /**
- * True when points placed on the map for `profile` must sit on a way. Running goes anywhere: a
+ * True when points placed on the map for `profile` must sit on a way. Trail goes anywhere: a
  * point stays where it is placed.
  */
 export function snapsToWays(profile: string): boolean {
-  return profile === 'road' || profile === 'gravel';
+  return profile in PATHS_BY_PROFILE;
 }
 
 /** True when `profile` can ride on `way`. Motorways, rails and footways never count. */
@@ -40,9 +55,7 @@ export function usableBy(profile: string, way: Way): boolean {
     case 'other':
       return way.detail === 'living_street';
     case 'path':
-      return (profile === 'gravel' ? GRAVEL_PATHS : ROAD_PATHS).includes(
-        way.detail,
-      );
+      return PATHS_BY_PROFILE[profile].includes(way.detail);
     default:
       return false;
   }

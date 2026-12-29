@@ -23,7 +23,7 @@ export type AnalyticsEvent =
   | { event: 'visit' }
   | {
       event: 'route';
-      profile: 'road' | 'gravel' | 'trail';
+      profile: 'road' | 'gravel' | 'running' | 'trail';
       kilometers: number;
       points: number;
       stops: number;

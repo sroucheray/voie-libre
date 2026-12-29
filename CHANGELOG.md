@@ -2,6 +2,10 @@
 
 What changed in each version, written for the people who use the app. The newest comes first. The code, the reasons behind each change and the technical notes are in [docs/features](docs/features/README.md).
 
+## Next version
+
+- **A Running profile.** Next to Road, Gravel and Trail, "Running" plans a run on streets, cycle paths and firm tracks, away from main roads. Trail keeps footpaths and tracks first. Points you place snap to the nearest street or path, loops by duration start from 10 km/h, and an exported course is a running one.
+
 ## 0.5.1 — December 29, 2026
 
 - **Climb of an imported route now works.** A GPX file without elevation could not get its climb calculated on the website, so it could not be shared either. "Calculate the climb" now finds the elevations, the route shows its profile, and it can be shared.

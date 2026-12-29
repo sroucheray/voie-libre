@@ -31,6 +31,19 @@ const LEVELS: Record<string, Record<WayLevel, readonly string[]>> = {
     fair: [...links('tertiary', 'secondary'), 'pedestrian', 'living_street'],
     avoid: [...FAST, ...links('primary')],
   },
+  running: {
+    good: [
+      'footway',
+      'pedestrian',
+      'cycleway',
+      'path',
+      'track',
+      ...SMALL_ROADS,
+      'living_street',
+    ],
+    fair: [...links('tertiary'), 'bridleway'],
+    avoid: [...FAST, ...links('primary', 'secondary')],
+  },
   trail: {
     good: ['path', 'footway', 'track', 'bridleway', 'pedestrian'],
     fair: [...SMALL_ROADS, 'living_street', 'cycleway', ...links('tertiary')],

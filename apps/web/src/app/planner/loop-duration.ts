@@ -4,6 +4,7 @@ import type { Profile } from './planner-store';
 export const DEFAULT_SPEEDS_KMH: Record<Profile, number> = {
   road: 22,
   gravel: 17,
+  running: 10,
   trail: 8,
 };
 

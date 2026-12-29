@@ -113,9 +113,13 @@
         "title": "Gravel",
         "description": "Vélo gravel : chemins et petites routes"
       },
+      "running": {
+        "title": "Running",
+        "description": "Course à pied : rues, pistes cyclables et chemins roulants"
+      },
       "trail": {
         "title": "Trail",
-        "description": "Course à pied : sentiers et chemins d'abord"
+        "description": "Course en sentier : sentiers et chemins d'abord"
       }
     },
     "alternatives": {
@@ -277,6 +281,7 @@
     "defaultName": {
       "road": "Route, {{distance}}",
       "gravel": "Gravel, {{distance}}",
+      "running": "Running, {{distance}}",
       "trail": "Trail, {{distance}}"
     },
     "empty": "Aucun parcours enregistré. Ils sont conservés sur cet appareil.",

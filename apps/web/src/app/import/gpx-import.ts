@@ -14,6 +14,7 @@ const CLIMB_THRESHOLD_METERS = 3;
 export const SPEED_KMH: Record<Profile, number> = {
   road: 22,
   gravel: 17,
+  running: 10,
   trail: 8,
 };
 

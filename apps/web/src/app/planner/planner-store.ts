@@ -17,7 +17,7 @@ export type RestorableRoute = Pick<
   | 'loop'
 >;
 
-export const PROFILES = ['road', 'gravel', 'trail'] as const;
+export const PROFILES = ['road', 'gravel', 'running', 'trail'] as const;
 export type Profile = (typeof PROFILES)[number];
 
 /** The API accepts up to 20 points and 4 alternatives; the planner offers 3. */
