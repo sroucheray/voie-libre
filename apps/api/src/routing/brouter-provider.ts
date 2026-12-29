@@ -15,10 +15,13 @@ import { surfacesFromMessages } from './surface';
  * Voie Libre profile to BRouter profile. `trail` uses `hiking-mountain`: on the Clermont test region
  * it stays 59-66% on paths and tracks with almost no main road, where `trekking` (a touring-bike
  * profile) takes 14-35% main roads. `mtb` is the candidate for a future mountain-bike profile.
+ * `running` is our own profile (`docker/brouter/profiles/running.brf`, baked into the BRouter image):
+ * `hiking-mountain` with paved ways cheaper and main roads dearer, for running on streets and firm tracks.
  */
 export const BROUTER_PROFILES: Record<RoutingProfile, string> = {
   road: 'fastbike',
   gravel: 'gravel',
+  running: 'running',
   trail: 'hiking-mountain',
 };
 

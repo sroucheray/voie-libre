@@ -50,6 +50,7 @@ const SharedRouteBody = Type.Object({
   profile: Type.Union([
     Type.Literal('road'),
     Type.Literal('gravel'),
+    Type.Literal('running'),
     Type.Literal('trail'),
   ]),
   points: Type.Array(Position, {

@@ -5,11 +5,12 @@ export interface Position {
 }
 
 /** Profiles exposed by Voie Libre; each provider maps them to its own engine profiles. */
-export type RoutingProfile = 'road' | 'gravel' | 'trail';
+export type RoutingProfile = 'road' | 'gravel' | 'running' | 'trail';
 
 export const ROUTING_PROFILES: readonly RoutingProfile[] = [
   'road',
   'gravel',
+  'running',
   'trail',
 ];
 

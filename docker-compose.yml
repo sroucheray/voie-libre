@@ -31,6 +31,8 @@ services:
       - '127.0.0.1:${BROUTER_PORT:-17777}:17777'
     volumes:
       - ${BROUTER_SEGMENTS_DIR:-./data/brouter/segments4}:/segments4:ro
+      # Our own profile, next to BRouter's (the prod image has it baked in).
+      - ./docker/brouter/profiles/running.brf:/profiles2/running.brf:ro
     mem_limit: 512m
     restart: unless-stopped
 

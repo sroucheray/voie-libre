@@ -1,6 +1,6 @@
 import type { Pool } from 'pg';
 
-export type Profile = 'road' | 'gravel' | 'trail';
+export type Profile = 'road' | 'gravel' | 'running' | 'trail';
 export type Coordinates = [number, number];
 export type Coordinates3 = [number, number, number];
 

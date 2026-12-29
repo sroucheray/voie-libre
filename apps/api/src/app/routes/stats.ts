@@ -19,6 +19,7 @@ const Device = Type.Union([
 const Profile = Type.Union([
   Type.Literal('road'),
   Type.Literal('gravel'),
+  Type.Literal('running'),
   Type.Literal('trail'),
 ]);
 

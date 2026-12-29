@@ -151,6 +151,10 @@
                       },
                       {
                         "type": "string",
+                        "enum": ["running"]
+                      },
+                      {
+                        "type": "string",
                         "enum": ["trail"]
                       }
                     ]
@@ -1027,6 +1031,10 @@
                       },
                       {
                         "type": "string",
+                        "enum": ["running"]
+                      },
+                      {
+                        "type": "string",
                         "enum": ["trail"]
                       }
                     ]
@@ -1336,6 +1344,10 @@
                         {
                           "type": "string",
                           "enum": ["gravel"]
+                        },
+                        {
+                          "type": "string",
+                          "enum": ["running"]
                         },
                         {
                           "type": "string",
@@ -1749,6 +1761,10 @@
                       {
                         "type": "string",
                         "enum": ["gravel"]
+                      },
+                      {
+                        "type": "string",
+                        "enum": ["running"]
                       },
                       {
                         "type": "string",

@@ -25,6 +25,8 @@ COPY --from=build /brouter/brouter-server/build/libs/brouter-*-all.jar /app/brou
 COPY --from=build /brouter/misc/scripts/standalone/server.sh /app/server.sh
 RUN chmod 755 /app/server.sh
 COPY --from=build /brouter/misc/profiles2/ /profiles2/
+# Our own profiles (running), next to BRouter's.
+COPY profiles/ /profiles2/
 ENV CLASSPATH=/app/brouter.jar \
     SEGMENTSPATH=/segments4 \
     PROFILESPATH=/profiles2 \

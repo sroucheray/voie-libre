@@ -106,6 +106,19 @@ describe('BRouterProvider', () => {
     expect(requested).toContain('&nogos=3.087,45.777,200');
   });
 
+  it('asks BRouter for its own running profile', async () => {
+    let requested = '';
+    const provider = new BRouterProvider(
+      'http://brouter:17777',
+      async (url) => {
+        requested = url;
+        return new Response(recorded);
+      },
+    );
+    await provider.route([A, B], 'running', [], 1);
+    expect(requested).toContain('profile=running');
+  });
+
   it('maps a BRouter 400 to no_route', async () => {
     const provider = new BRouterProvider(
       'http://b',

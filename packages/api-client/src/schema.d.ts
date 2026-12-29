@@ -217,7 +217,7 @@ export interface operations {
             lon: number;
             lat: number;
           }[];
-          profile: 'road' | 'gravel' | 'trail';
+          profile: 'road' | 'gravel' | 'running' | 'trail';
           /** @default [] */
           avoidZones?: (
             | {
@@ -534,7 +534,7 @@ export interface operations {
         content: {
           'application/json': {
             name: string;
-            profile: 'road' | 'gravel' | 'trail';
+            profile: 'road' | 'gravel' | 'running' | 'trail';
             /** @description Start, optional waypoints, end, in order: [longitude, latitude]. */
             points: [number, number][];
             /** @description [longitude, latitude, elevation in meters] per point. */
@@ -584,7 +584,7 @@ export interface operations {
       content: {
         'application/json': {
           name: string;
-          profile: 'road' | 'gravel' | 'trail';
+          profile: 'road' | 'gravel' | 'running' | 'trail';
           /** @description Start, optional waypoints, end, in order: [longitude, latitude]. */
           points: [number, number][];
           /** @description [longitude, latitude, elevation in meters] per point. */
@@ -778,7 +778,7 @@ export interface operations {
             'visit' | 'route' | 'loop' | 'export_gpx' | 'export_fit' | 'save';
           language?: 'fr' | 'en';
           device?: 'phone' | 'tablet' | 'desktop';
-          profile?: 'road' | 'gravel' | 'trail';
+          profile?: 'road' | 'gravel' | 'running' | 'trail';
           kilometers?: number;
           points?: number;
           stops?: number;
