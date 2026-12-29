@@ -70,6 +70,13 @@ describe('backup', () => {
     });
   });
 
+  it('keeps the public terrain tiles as the source of the elevations', () => {
+    const result = parse([route({ elevationSource: 'terrain' })]);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.routes[0].elevationSource).toBe('terrain');
+  });
+
   it('never writes the id, the dates or the delete token of a shared route', () => {
     const text = buildBackup(
       [

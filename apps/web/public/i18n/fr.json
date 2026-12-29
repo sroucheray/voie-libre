@@ -423,6 +423,7 @@
     "selectHint": "Faites glisser sur le graphique pour mesurer une portion.",
     "source": {
       "copernicus": "Altitude : Copernicus DEM GLO-30, fourni dans le cadre de COPERNICUS par l'Union européenne et l'ESA.",
+      "terrain": "Altitude : Terrain Tiles (Mapzen, AWS ; NASA, ESA et autres sources).",
       "srtm": "Altitude : SRTM (NASA, NGA) v4.1 via BRouter."
     },
     "zoomOnStretch": "Zoomer sur la carte",

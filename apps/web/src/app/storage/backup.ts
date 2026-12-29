@@ -142,7 +142,12 @@ function readRoute(value: unknown): BackupRoute | null {
     return null;
   }
   const source = value['elevationSource'];
-  if (source !== undefined && source !== 'copernicus' && source !== 'srtm') {
+  if (
+    source !== undefined &&
+    source !== 'copernicus' &&
+    source !== 'terrain' &&
+    source !== 'srtm'
+  ) {
     return null;
   }
   const loop = value['loop'];

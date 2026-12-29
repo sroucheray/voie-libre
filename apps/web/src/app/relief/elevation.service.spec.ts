@@ -62,7 +62,7 @@ describe('fillGaps', () => {
 describe('ElevationService', () => {
   it('sends the positions and returns the geometry with elevations and the climb', async () => {
     const { service: s, calls } = service(() =>
-      json({ elevations: [100, 110, 125, 120] }),
+      json({ source: 'terrain', elevations: [100, 110, 125, 120] }),
     );
     const result = await s.forGeometry(geometry);
     expect(calls).toEqual([
@@ -77,6 +77,14 @@ describe('ElevationService', () => {
     ]);
     expect(result.geometry.map((p) => p[2])).toEqual([100, 110, 125, 120]);
     expect(result.ascentMeters).toBe(25);
+    expect(result.source).toBe('terrain');
+  });
+
+  it('gives back the source the API names, Copernicus files included', async () => {
+    const { service: s } = service(() =>
+      json({ source: 'copernicus', elevations: [100, 110, 125, 120] }),
+    );
+    expect((await s.forGeometry(geometry)).source).toBe('copernicus');
   });
 
   it('fills a few missing points but refuses a route the data does not cover', async () => {

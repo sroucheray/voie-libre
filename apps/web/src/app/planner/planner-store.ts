@@ -44,7 +44,7 @@ export interface PlannedRoute {
 }
 
 /** Elevation data that carries an attribution requirement. */
-export type ElevationSource = 'copernicus' | 'srtm';
+export type ElevationSource = 'copernicus' | 'terrain' | 'srtm';
 
 export type PlannerStatus = 'idle' | 'loading' | 'ready' | 'error';
 

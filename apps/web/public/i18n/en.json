@@ -423,6 +423,7 @@
     "selectHint": "Drag over the chart to measure a stretch.",
     "source": {
       "copernicus": "Elevation: Copernicus DEM GLO-30, provided under COPERNICUS by the European Union and ESA.",
+      "terrain": "Elevation: Terrain Tiles (Mapzen, AWS; NASA, ESA and other sources).",
       "srtm": "Elevation: SRTM (NASA, NGA) v4.1 via BRouter."
     },
     "zoomOnStretch": "Zoom on the map",

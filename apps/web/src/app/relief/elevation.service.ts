@@ -48,10 +48,12 @@ export function fillGaps(values: readonly (number | null)[]): number[] {
 export class ElevationService {
   private readonly client = inject(API_CLIENT);
 
-  /** The geometry with elevations, and the climb computed from them. */
-  async forGeometry(
-    geometry: readonly LngLat3[],
-  ): Promise<{ geometry: LngLat3[]; ascentMeters: number }> {
+  /** The geometry with elevations, the climb computed from them, and where the data comes from. */
+  async forGeometry(geometry: readonly LngLat3[]): Promise<{
+    geometry: LngLat3[];
+    ascentMeters: number;
+    source: 'copernicus' | 'terrain';
+  }> {
     let result;
     try {
       result = await this.client.POST('/elevation', {
@@ -83,6 +85,7 @@ export class ElevationService {
     return {
       geometry: geometry.map(([lon, lat], i): LngLat3 => [lon, lat, filled[i]]),
       ascentMeters: climbOf(filled),
+      source: data.source,
     };
   }
 }

@@ -556,14 +556,14 @@ export class SavedRoutes {
    */
   protected async computeClimb(id: string, show = false): Promise<void> {
     await this.withRoute(id, async (route) => {
-      const { geometry, ascentMeters } = await this.relief.forGeometry(
+      const { geometry, ascentMeters, source } = await this.relief.forGeometry(
         route.geometry,
       );
       const updated = await this.routeStore.setElevation(
         id,
         geometry,
         ascentMeters,
-        'copernicus',
+        source,
       );
       this.replace(updated);
       if (show) {
