@@ -17,13 +17,29 @@ describe('routesToGeoJson', () => {
   it('draws one line per route and flags the selected one', () => {
     const collection = routesToGeoJson([a, b], 1);
     expect(collection.features.map((f) => f.properties)).toEqual([
-      { index: 0, selected: false },
-      { index: 1, selected: true },
+      { index: 0, selected: false, lane: 0 },
+      { index: 1, selected: true, lane: 0 },
     ]);
     expect(collection.features[0].geometry).toEqual({
       type: 'LineString',
       coordinates: a,
     });
+  });
+
+  it('cuts the selected route where its lane changes and leaves the others on the centre', () => {
+    const route: [number, number, number][] = [
+      [3, 45, 400],
+      [3.1, 45, 400],
+      [3.2, 45, 400],
+      [3.3, 45, 400],
+    ];
+    const collection = routesToGeoJson([a, route], 1, [0, 1, 1]);
+    expect(collection.features.map((f) => f.properties)).toEqual([
+      { index: 0, selected: false, lane: 0 },
+      { index: 1, selected: true, lane: 0 },
+      { index: 1, selected: true, lane: 1 },
+    ]);
+    expect(collection.features[2].geometry.coordinates).toEqual(route.slice(1));
   });
 
   it('is empty without routes', () => {
@@ -44,6 +60,20 @@ describe('surfacesToGeoJson', () => {
     expect(features.map((f) => f.properties.code)).toEqual(['p', 'u']);
     expect(features[0].geometry.coordinates).toEqual(geometry.slice(0, 3));
     expect(features[1].geometry.coordinates).toEqual(geometry.slice(2, 4));
+  });
+
+  it('cuts a run of one category where the lane changes', () => {
+    const geometry: [number, number, number][] = [
+      [3, 45, 400],
+      [3.1, 45, 400],
+      [3.2, 45, 400],
+      [3.3, 45, 400],
+    ];
+    const collection = surfacesToGeoJson(geometry, 'ppp', [0, 0, -1]);
+    expect(collection.features.map((f) => f.properties)).toEqual([
+      { code: 'p', lane: 0 },
+      { code: 'p', lane: -1 },
+    ]);
   });
 
   it('draws nothing when the codes do not fit the geometry', () => {

@@ -19,7 +19,7 @@ import {
   routesToGeoJson,
   surfacesToGeoJson,
 } from './route-geojson';
-import { directionToGeoJson } from './route-direction';
+import { directionToGeoJson, segmentLanes, type Lane } from './route-direction';
 import { PALETTE } from '../core/map/palette';
 import { iconElement } from '../core/icons/icons';
 import { SURFACE_CODES, SURFACE_COLORS } from './route-surface';
@@ -34,12 +34,9 @@ const SURFACE_LAYER = 'planner-surfaces-line';
 const GRADE_SOURCE = 'planner-grades';
 const GRADE_LAYER = 'planner-grades-line';
 const ARROW_SOURCE = 'planner-route-direction';
-/** An arrow (→) on the line, on the stretches ridden one way. */
+/** An arrow (→) along each lane of the route, on the side of the lane. */
 const ARROW_LAYER = 'planner-route-arrows';
 const ARROW_IMAGE = 'planner-route-arrow';
-/** A ⇄ on the line, on the stretches ridden both ways: one arrow for each way. */
-const BOTH_LAYER = 'planner-route-arrows-both';
-const BOTH_IMAGE = 'planner-route-arrow-both';
 const HIGHLIGHT_SOURCE = 'planner-highlight';
 const HIGHLIGHT_LAYER = 'planner-highlight-line';
 const PREVIEW_SOURCE = 'planner-preview';
@@ -90,13 +87,6 @@ function drawArrows(
 
 /** An arrow like the Unicode → , for a stretch ridden one way. */
 const arrowImage = () => drawArrows([{ y: 16, right: true }]);
-
-/** Two arrows like the Unicode ⇄ , for a stretch ridden both ways: it reads the same turned half a turn. */
-const bothImage = () =>
-  drawArrows([
-    { y: 10, right: true },
-    { y: 22, right: false },
-  ]);
 
 /** The circle of the accuracy as GeoJSON, empty without a fix. */
 function accuracyData(fix: LocationFix | null): GeoJSON.GeoJSON {
@@ -215,6 +205,18 @@ export async function createMapLibreDriver(
       19,
       large * 1.5,
     ];
+    // A route that passes the same place twice is drawn in two lanes side by side: each piece
+    // carries its `lane` (-1, 0 or 1) and is moved sideways by a little over half the width of
+    // the route's line, which keeps the lines apart at every zoom.
+    const laneOffset = (
+      ['interpolate', ['linear'], ['zoom']] as unknown[]
+    ).concat(
+      [
+        [8, 3],
+        [14, 4.5],
+        [19, 6.75],
+      ].flatMap(([zoom, meters]) => [zoom, ['*', ['get', 'lane'], meters]]),
+    ) as unknown as ExpressionSpecification;
     map.addLayer({
       id: ALTERNATIVE_CASING_LAYER,
       type: 'line',
@@ -246,6 +248,7 @@ export async function createMapLibreDriver(
       paint: {
         'line-color': PALETTE.routeCasing,
         'line-width': widthAt(6, 10),
+        'line-offset': laneOffset,
       },
     });
     map.addLayer({
@@ -254,7 +257,11 @@ export async function createMapLibreDriver(
       source: SOURCE,
       filter: ['==', ['get', 'selected'], true],
       layout: roundLine,
-      paint: { 'line-color': PALETTE.route, 'line-width': widthAt(4, 7) },
+      paint: {
+        'line-color': PALETTE.route,
+        'line-width': widthAt(4, 7),
+        'line-offset': laneOffset,
+      },
     });
     map.addSource(SURFACE_SOURCE, {
       type: 'geojson',
@@ -274,6 +281,7 @@ export async function createMapLibreDriver(
           SURFACE_COLORS['?'],
         ] as unknown as ExpressionSpecification,
         'line-width': 6,
+        'line-offset': laneOffset,
       },
     });
     map.addSource(GRADE_SOURCE, {
@@ -294,18 +302,16 @@ export async function createMapLibreDriver(
           ...PALETTE.gradeLine.slice(1).flatMap((color, i) => [i + 1, color]),
         ] as unknown as ExpressionSpecification,
         'line-width': 6,
+        'line-offset': laneOffset,
       },
     });
-    // Light arrows along the selected route, from a middle zoom on: an arrow where it is ridden
-    // one way, a ⇄ where it is ridden both ways.
+    // Light arrows along the selected route, from a middle zoom on, each on the side of its lane.
     map.addSource(ARROW_SOURCE, {
       type: 'geojson',
       data: directionToGeoJson(routes[selected] ?? []),
     });
     const image = map.hasImage(ARROW_IMAGE) ? null : arrowImage();
     if (image) map.addImage(ARROW_IMAGE, image, { pixelRatio: 2 });
-    const both = map.hasImage(BOTH_IMAGE) ? null : bothImage();
-    if (both) map.addImage(BOTH_IMAGE, both, { pixelRatio: 2 });
     const arrowLayout = (image: string, spacing: number) =>
       ({
         'symbol-placement': 'line',
@@ -322,19 +328,19 @@ export async function createMapLibreDriver(
         type: 'symbol',
         source: ARROW_SOURCE,
         minzoom: 11,
-        filter: ['==', ['get', 'kind'], 'single'],
-        layout: arrowLayout(ARROW_IMAGE, 90) as never,
-        paint: { 'icon-opacity': 0.9 },
-      });
-    }
-    if (map.hasImage(BOTH_IMAGE)) {
-      map.addLayer({
-        id: BOTH_LAYER,
-        type: 'symbol',
-        source: ARROW_SOURCE,
-        minzoom: 11,
-        filter: ['==', ['get', 'kind'], 'double'],
-        layout: arrowLayout(BOTH_IMAGE, 90) as never,
+        layout: {
+          ...arrowLayout(ARROW_IMAGE, 90),
+          // In the frame of the arrow, which turns with the line: down is the right of the way.
+          // The offset grows with the icon, so this one matches the line's offset at every zoom.
+          'icon-offset': [
+            'case',
+            ['==', ['get', 'lane'], 1],
+            ['literal', [0, 3.3]],
+            ['==', ['get', 'lane'], -1],
+            ['literal', [0, -3.3]],
+            ['literal', [0, 0]],
+          ],
+        } as never,
         paint: { 'icon-opacity': 0.9 },
       });
     }
@@ -371,6 +377,15 @@ export async function createMapLibreDriver(
     pushStale();
   };
 
+  /** The lanes of the last route asked for: the layers of one route all want the same ones. */
+  let lanesFor: { geometry: LngLat3[]; lanes: Lane[] } | null = null;
+  const lanesOf = (geometry: LngLat3[]): Lane[] => {
+    if (lanesFor?.geometry !== geometry) {
+      lanesFor = { geometry, lanes: segmentLanes(geometry) };
+    }
+    return lanesFor.lanes;
+  };
+
   /** The routes are faded while a computation that takes a while is under way. */
   let stale = false;
   const STALE_OPACITY = 0.4;
@@ -387,10 +402,12 @@ export async function createMapLibreDriver(
         map.setPaintProperty(id, 'line-opacity', stale ? STALE_OPACITY : 1);
       }
     }
-    for (const id of [ARROW_LAYER, BOTH_LAYER]) {
-      if (map.getLayer(id)) {
-        map.setPaintProperty(id, 'icon-opacity', stale ? STALE_OPACITY : 0.9);
-      }
+    if (map.getLayer(ARROW_LAYER)) {
+      map.setPaintProperty(
+        ARROW_LAYER,
+        'icon-opacity',
+        stale ? STALE_OPACITY : 0.9,
+      );
     }
   };
 
@@ -399,7 +416,11 @@ export async function createMapLibreDriver(
       { setData(data: unknown): void } | undefined;
     source?.setData(
       surfaceRoute
-        ? surfacesToGeoJson(surfaceRoute.geometry, surfaceRoute.surfaces)
+        ? surfacesToGeoJson(
+            surfaceRoute.geometry,
+            surfaceRoute.surfaces,
+            lanesOf(surfaceRoute.geometry),
+          )
         : surfacesToGeoJson([], ''),
     );
   };
@@ -409,7 +430,11 @@ export async function createMapLibreDriver(
       { setData(data: unknown): void } | undefined;
     source?.setData(
       gradeRoute
-        ? gradesToGeoJson(gradeRoute.geometry, gradeRoute.colourDescents)
+        ? gradesToGeoJson(
+            gradeRoute.geometry,
+            gradeRoute.colourDescents,
+            lanesOf(gradeRoute.geometry),
+          )
         : gradesToGeoJson([], true),
     );
   };
@@ -435,7 +460,9 @@ export async function createMapLibreDriver(
   const pushRoutes = () => {
     const source = map.getSource(SOURCE) as
       { setData(data: unknown): void } | undefined;
-    source?.setData(routesToGeoJson(routes, selected));
+    source?.setData(
+      routesToGeoJson(routes, selected, lanesOf(routes[selected] ?? [])),
+    );
     const arrows = map.getSource(ARROW_SOURCE) as
       { setData(data: unknown): void } | undefined;
     arrows?.setData(directionToGeoJson(routes[selected] ?? []));
