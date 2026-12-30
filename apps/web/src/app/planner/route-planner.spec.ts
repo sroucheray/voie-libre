@@ -611,6 +611,7 @@ describe('RoutePlanner', () => {
         durationSeconds: 3600,
         elevationSource: undefined,
       });
+      store.startEditing();
       await settle();
       expect(requests).toHaveLength(0);
 
@@ -654,6 +655,7 @@ describe('RoutePlanner', () => {
 
     it('restores points, profile and itinerary without calling the API', async () => {
       store.loadSaved(saved);
+      store.startEditing();
       await settle();
       await vi.advanceTimersByTimeAsync(5 * ROUTE_DEBOUNCE_MS);
       expect(requests).toHaveLength(0);
@@ -674,6 +676,7 @@ describe('RoutePlanner', () => {
 
     it('calculates a restored route again only when asked, as one step of history', async () => {
       store.loadSaved(saved);
+      store.startEditing();
       await settle();
       expect(requests).toHaveLength(0);
       // A route opened from the device carries no surfaces: that is what can be asked for.
@@ -707,6 +710,7 @@ describe('RoutePlanner', () => {
 
     it('keeps the route on screen when calculating it again fails', async () => {
       store.loadSaved(saved);
+      store.startEditing();
       await settle();
       respond = async () =>
         json({ code: 'provider_error', message: 'boom' }, 502);
@@ -723,6 +727,7 @@ describe('RoutePlanner', () => {
       const here: [number, number] = [3.0, 45.0];
       const loop = { mode: 'distance', distanceMeters: 20_000 } as const;
       store.loadSaved({ ...saved, points: [here, here], loop });
+      store.startEditing();
       await settle();
       await vi.advanceTimersByTimeAsync(5 * ROUTE_DEBOUNCE_MS);
       // Same inputs as the route restored, loop mode included: nothing to compute.
@@ -755,6 +760,7 @@ describe('RoutePlanner', () => {
     it('cannot calculate again a loop from a place to itself that kept no loop mode', async () => {
       const here: [number, number] = [3.0, 45.0];
       store.loadSaved({ ...saved, points: [here, here] });
+      store.startEditing();
       await settle();
       expect(store.surfaceMissing()).toBe(true);
       expect(store.canRecompute()).toBe(false);
@@ -771,6 +777,7 @@ describe('RoutePlanner', () => {
         ...saved,
         surfaces: 'p'.repeat(saved.geometry.length - 1),
       });
+      store.startEditing();
       await settle();
       expect(store.surfaceMissing()).toBe(false);
     });
@@ -782,6 +789,7 @@ describe('RoutePlanner', () => {
       store.addPoint([3.1, 45.1]);
       TestBed.tick();
       store.loadSaved(saved);
+      store.startEditing();
       await settle();
       expect(store.routes()[0].distanceMeters).toBe(41007);
       expect(requests.at(-1)?.signal.aborted ?? true).toBe(true);
@@ -789,6 +797,7 @@ describe('RoutePlanner', () => {
 
     it('computes only a stretch on the first change made after opening', async () => {
       store.loadSaved(saved);
+      store.startEditing();
       await settle();
       // About a kilometre: any further, the route is computed in full (see shouldComputeInFull).
       store.movePoint(1, [3.26, 45.54]);
@@ -807,6 +816,7 @@ describe('RoutePlanner', () => {
 
     it('computes when the profile changes after opening', async () => {
       store.loadSaved(saved);
+      store.startEditing();
       await settle();
       store.setProfile('road');
       await settle();
@@ -815,6 +825,7 @@ describe('RoutePlanner', () => {
 
     it('computes again when the user comes back to the opened points', async () => {
       store.loadSaved(saved);
+      store.startEditing();
       await settle();
       store.movePoint(1, [3.3, 45.5]);
       await settle();
@@ -825,8 +836,10 @@ describe('RoutePlanner', () => {
 
     it('opens the same route twice without computing', async () => {
       store.loadSaved(saved);
+      store.startEditing();
       await settle();
       store.loadSaved(saved);
+      store.startEditing();
       await settle();
       expect(requests).toHaveLength(0);
       expect(store.status()).toBe('ready');
@@ -834,6 +847,7 @@ describe('RoutePlanner', () => {
 
     it('can be saved again as it was opened', async () => {
       store.loadSaved(saved);
+      store.startEditing();
       await settle();
       expect(store.savable()).toEqual({
         points: saved.points,

@@ -523,6 +523,84 @@ describe('Saved routes', () => {
     });
   });
 
+  describe('viewing and editing', () => {
+    async function openedRoute() {
+      const view = await renderWithSavedRoute();
+      view.root.querySelector<HTMLButtonElement>('[role="tab"]')?.click();
+      view.fixture.detectChanges();
+      const again = await reloadView(view);
+      return again;
+    }
+
+    /** The page is gone and comes back: the saved route opens, as when it is picked in the list. */
+    async function reloadView(view: Awaited<ReturnType<typeof render>>) {
+      view.fixture.destroy();
+      TestBed.inject(PlannerStore).clear();
+      const again = await render();
+      await again.settle(5 * ROUTE_DEBOUNCE_MS);
+      return again;
+    }
+
+    const links = (view: Awaited<ReturnType<typeof render>>) =>
+      [...view.root.querySelectorAll('.saved-notice__link')].map((b) =>
+        b.textContent?.trim(),
+      );
+
+    it('opens a saved route in viewing, with a way to edit it', async () => {
+      const view = await openedRoute();
+      const planner = TestBed.inject(PlannerStore);
+      expect(planner.viewing()).toBe(true);
+      expect(links(view)).toEqual(['Show in Saved', 'Edit this route']);
+    });
+
+    it('edits the original on "Edit this route", and "Done" goes back to viewing', async () => {
+      const view = await openedRoute();
+      const planner = TestBed.inject(PlannerStore);
+      view.root
+        .querySelectorAll<HTMLButtonElement>('.saved-notice__link')[1]
+        .click();
+      view.fixture.detectChanges();
+      expect(planner.viewing()).toBe(false);
+      expect(links(view)).toEqual(['Show in Saved', 'Done']);
+      view.root
+        .querySelectorAll<HTMLButtonElement>('.saved-notice__link')[1]
+        .click();
+      view.fixture.detectChanges();
+      expect(planner.viewing()).toBe(true);
+    });
+
+    it('asks before "Done" drops changes, and puts the saved route back', async () => {
+      const view = await openedRoute();
+      const planner = TestBed.inject(PlannerStore);
+      planner.startEditing();
+      await view.edit();
+      view.root.querySelector<HTMLButtonElement>('[role="tab"]')?.click();
+      view.fixture.detectChanges();
+      const done = () =>
+        [
+          ...view.root.querySelectorAll<HTMLButtonElement>(
+            '.edited-notice .saved-notice__link',
+          ),
+        ].find((b) => b.textContent?.trim() === 'Done')!;
+      done().click();
+      view.fixture.detectChanges();
+      expect(view.root.querySelector('.edited-notice')?.textContent).toContain(
+        'Drop your changes?',
+      );
+      expect(planner.viewing()).toBe(false);
+      [
+        ...view.root.querySelectorAll<HTMLButtonElement>(
+          '.edited-notice .saved-notice__link',
+        ),
+      ]
+        .find((b) => b.textContent?.trim() === 'Drop and finish')!
+        .click();
+      await view.settle();
+      expect(planner.viewing()).toBe(true);
+      expect(planner.editedFrom()).toBeNull();
+    });
+  });
+
   describe('after a reload', () => {
     /** What a reload does: the page is gone, the saved routes and the device's storage stay. */
     async function reload(view: Awaited<ReturnType<typeof render>>) {
@@ -651,6 +729,7 @@ describe('Saved routes', () => {
         const view = await renderWithTwoSavedRoutes();
         open(view, 1);
         await view.settle();
+        TestBed.inject(PlannerStore).startEditing();
         view.driver.handlers.onClick([3.0, 45.0]);
         await view.settle(ROUTE_DEBOUNCE_MS + 10);
         open(view, 0);
@@ -751,6 +830,7 @@ describe('Saved routes', () => {
       view.open('Open Road, 41 km');
       await view.settle(5 * ROUTE_DEBOUNCE_MS);
       calls = 0;
+      TestBed.inject(PlannerStore).startEditing();
       view.driver.handlers.onMovePoint(1, [3.3, 45.5]);
       await view.settle(ROUTE_DEBOUNCE_MS + 10);
       expect(calls).toBe(1);
@@ -1523,6 +1603,7 @@ describe('Saved routes', () => {
     it('warns that an edit calculates an imported track again, with the way back', async () => {
       const view = await render();
       await chooseFiles(view, [{ name: 'a.gpx', content: gpx('First') }]);
+      TestBed.inject(PlannerStore).startEditing();
       await view.edit();
       view.root.querySelector<HTMLButtonElement>('[role="tab"]')?.click();
       view.fixture.detectChanges();

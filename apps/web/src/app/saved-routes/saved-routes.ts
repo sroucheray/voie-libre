@@ -351,6 +351,29 @@ export class SavedRoutes {
     });
   }
 
+  /** Asked before "Done" drops changes that were made since the save. */
+  protected readonly confirmingDone = signal(false);
+
+  /** "Edit this route": the route on screen can be changed (the saved one is the original). */
+  protected edit(): void {
+    this.planner.startEditing();
+  }
+
+  /** "Done": back to viewing. Changes made since the save are asked about first and dropped. */
+  protected async done(): Promise<void> {
+    if (this.planner.editedFrom() && !this.confirmingDone()) {
+      this.confirmingDone.set(true);
+      return;
+    }
+    this.confirmingDone.set(false);
+    if (this.planner.editedFrom()) await this.backToSaved();
+    this.planner.stopEditing();
+  }
+
+  protected keepEditing(): void {
+    this.confirmingDone.set(false);
+  }
+
   /** Puts the saved route back in place of the edited one on screen. Nothing is requested. */
   protected async backToSaved(): Promise<void> {
     const ref = this.planner.editedFrom();

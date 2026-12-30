@@ -12,7 +12,21 @@
       <button type="button" class="saved-notice__link" (click)="backToSaved()">
         {{ 'saved.backToSaved' | transloco }}
       </button>
-      @if (origin.trace) {
+      @if (confirmingDone()) {
+      <span class="saved-notice__hint"
+        >{{ 'saved.doneDrops' | transloco }}</span
+      >
+      <button type="button" class="saved-notice__link" (click)="done()">
+        {{ 'saved.doneYes' | transloco }}
+      </button>
+      <button type="button" class="saved-notice__link" (click)="keepEditing()">
+        {{ 'saved.keepEditing' | transloco }}
+      </button>
+      } @else {
+      <button type="button" class="saved-notice__link" (click)="done()">
+        {{ 'saved.done' | transloco }}
+      </button>
+      } @if (origin.trace) {
       <span class="saved-notice__hint"
         >{{ 'saved.traceEdited' | transloco }}</span
       >
@@ -36,7 +50,15 @@
       >
         {{ 'saved.showInList' | transloco }}
       </button>
-      @if (saved.trace) {
+      @if (planner.viewing()) {
+      <button type="button" class="saved-notice__link" (click)="edit()">
+        {{ 'saved.edit' | transloco }}
+      </button>
+      } @else {
+      <button type="button" class="saved-notice__link" (click)="done()">
+        {{ 'saved.done' | transloco }}
+      </button>
+      } @if (saved.trace) {
       <span class="saved-notice__hint"
         >{{ 'saved.traceHint' | transloco }}</span
       >

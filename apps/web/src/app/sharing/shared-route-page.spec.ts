@@ -232,6 +232,7 @@ describe('SharedRoutePage', () => {
   it('computes normally on the first edit after opening', async () => {
     await open();
     calls.length = 0;
+    TestBed.inject(PlannerStore).startEditing();
     TestBed.inject(PlannerStore).movePoint(1, [3.3, 45.5]);
     TestBed.tick();
     respond = () => json({ routes: [] });

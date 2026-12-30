@@ -306,6 +306,14 @@ export class PlannerStore {
     return points.length === 2 ? mode : null;
   });
 
+  private readonly viewingState = signal(false);
+
+  /**
+   * True while a saved route (opened, imported or restored) is only looked at: every change to the
+   * route is refused until {@link startEditing}. A route being planned is never in it.
+   */
+  readonly viewing = this.viewingState.asReadonly();
+
   /**
    * The last point is provisional: the next place goes after it (and it is a stop, not the end)
    * until the user finishes the route. Set by clicks on the map, never for a loop.
@@ -484,6 +492,7 @@ export class PlannerStore {
    * just before the end. Ignored beyond {@link MAX_POINTS}.
    */
   addPoint(point: LngLat): void {
+    if (this.viewing()) return;
     const points = this.pointsState();
     if (points.length >= MAX_POINTS) return;
     if (points.length < 2) {
@@ -502,6 +511,7 @@ export class PlannerStore {
    * while the route is open. A closed route takes it as {@link addPoint} does.
    */
   clickPoint(point: LngLat): void {
+    if (this.viewing()) return;
     const count = this.pointsState().length;
     if (count < 2) {
       this.addPoint(point);
@@ -513,6 +523,7 @@ export class PlannerStore {
 
   /** Adds a place after the last point (an open route goes on). Ignored beyond {@link MAX_POINTS}. */
   appendPoint(point: LngLat): void {
+    if (this.viewing()) return;
     const points = this.pointsState();
     if (points.length < 1 || points.length >= MAX_POINTS) return;
     this.setPoints([...points, point], {
@@ -524,6 +535,7 @@ export class PlannerStore {
 
   /** The last point becomes the end: the next place is inserted between two points. */
   finish(): void {
+    if (this.viewing()) return;
     if (!this.open()) return;
     this.record();
     this.openState.set(false);
@@ -531,6 +543,7 @@ export class PlannerStore {
 
   /** Opens a finished route again: the next place goes after its end. */
   continueRoute(): void {
+    if (this.viewing()) return;
     if (!this.canContinue()) return;
     this.record();
     this.openState.set(true);
@@ -541,6 +554,7 @@ export class PlannerStore {
    * after the end). Ignored beyond {@link MAX_POINTS}.
    */
   insertPoint(index: number, point: LngLat, deliberate = false): void {
+    if (this.viewing()) return;
     const points = this.pointsState();
     if (points.length < 2 || points.length >= MAX_POINTS) return;
     const at = Math.min(Math.max(index, 1), points.length - 1);
@@ -558,6 +572,7 @@ export class PlannerStore {
    * the engine around it. No-op if the route has no two points yet.
    */
   closeLoop(mode?: LoopMode): void {
+    if (this.viewing()) return;
     const points = this.pointsState();
     if (points.length < 1) return;
     if (mode?.mode === 'distance') {
@@ -579,6 +594,7 @@ export class PlannerStore {
 
   /** Changes the length of a loop by distance, within the limits the API accepts. */
   setLoopDistance(distanceMeters: number): void {
+    if (this.viewing()) return;
     if (
       this.loopState()?.mode !== 'distance' ||
       !Number.isFinite(distanceMeters)
@@ -600,6 +616,7 @@ export class PlannerStore {
 
   /** Sets the climb a loop by distance should come close to; `null` (or NaN) asks for none. */
   setLoopAscent(ascentMeters: number | null): void {
+    if (this.viewing()) return;
     const current = this.loopState();
     if (current?.mode !== 'distance') return;
     const next =
@@ -620,6 +637,7 @@ export class PlannerStore {
 
   /** Sets the way a loop by distance heads from the start; `null` leaves it to the engine. */
   setLoopDirection(direction: LoopDirection | null): void {
+    if (this.viewing()) return;
     const current = this.loopState();
     if (current?.mode !== 'distance') return;
     if ((direction ?? undefined) === current.direction) return;
@@ -630,6 +648,7 @@ export class PlannerStore {
 
   /** The start and the end of a loop move together, so that it stays closed. */
   movePoint(index: number, point: LngLat, deliberate = false): void {
+    if (this.viewing()) return;
     const moved = movedPoints(this.pointsState(), index, point);
     if (!moved) return;
     this.setPoints(
@@ -646,6 +665,7 @@ export class PlannerStore {
    * one change, undone in one step.
    */
   startDrag(): void {
+    if (this.viewing()) return;
     if (this.dragBase) return;
     this.dragBase = this.snapshot();
     // The drag is worked out from where it started: the stops of a track are added each time.
@@ -725,6 +745,7 @@ export class PlannerStore {
 
   /** Sets the start (the first point): the first one if there is none yet. */
   setStart(point: LngLat): void {
+    if (this.viewing()) return;
     if (this.pointsState().length === 0) this.setPoints([point]);
     else this.movePoint(0, point);
   }
@@ -734,6 +755,7 @@ export class PlannerStore {
    * loop only the end moves, which opens the loop.
    */
   setEnd(point: LngLat): void {
+    if (this.viewing()) return;
     const points = this.pointsState();
     if (points.length === 0) return;
     if (points.length === 1) {
@@ -806,6 +828,7 @@ export class PlannerStore {
    * streets, climbs), so the whole route is computed again.
    */
   reverse(): void {
+    if (this.viewing()) return;
     if (!this.canReverse()) return;
     this.removedState.set(null);
     this.setPoints([...this.pointsState()].reverse());
@@ -814,6 +837,7 @@ export class PlannerStore {
 
   /** Moves the point at `from` to the place `to` (after the move, it is at index `to`). */
   reorderPoint(from: number, to: number): void {
+    if (this.viewing()) return;
     const points = this.pointsState();
     if (from === to || !points[from] || to < 0 || to >= points.length) return;
     const next = [...points];
@@ -825,6 +849,7 @@ export class PlannerStore {
   }
 
   removePoint(index: number): void {
+    if (this.viewing()) return;
     const point = this.pointsState()[index];
     if (!point) return;
     this.removedState.set({ index, point });
@@ -836,6 +861,7 @@ export class PlannerStore {
 
   /** Puts back the point removed last, at its place (or the end if the list got shorter). */
   undoRemove(): void {
+    if (this.viewing()) return;
     const removed = this.removedState();
     if (!removed) return;
     this.removedState.set(null);
@@ -854,6 +880,7 @@ export class PlannerStore {
   }
 
   clear(): void {
+    this.viewingState.set(false);
     if (this.pointsState().length > 0 || this.loopState()) this.record();
     this.removedState.set(null);
     this.loopState.set(null);
@@ -862,6 +889,7 @@ export class PlannerStore {
   }
 
   setProfile(profile: Profile): void {
+    if (this.viewing()) return;
     if (profile === this.profileState()) return;
     this.record();
     this.expandTrace();
@@ -869,6 +897,7 @@ export class PlannerStore {
   }
 
   setAlternatives(count: number): void {
+    if (this.viewing()) return;
     const clamped = Math.min(MAX_ALTERNATIVES, Math.max(1, Math.round(count)));
     if (clamped === this.alternativesState()) return;
     this.record();
@@ -900,6 +929,7 @@ export class PlannerStore {
    * first edit made afterwards computes normally.
    */
   loadSaved(saved: RestorableRoute): void {
+    this.viewingState.set(true);
     this.preview.set(null);
     this.undoStack.set([]);
     this.redoStack.set([]);
@@ -935,6 +965,16 @@ export class PlannerStore {
     }));
   }
 
+  /** Leaves viewing: the route on screen can be changed ("Edit this route"). */
+  startEditing(): void {
+    this.viewingState.set(false);
+  }
+
+  /** Goes back to viewing ("Done"). Changes made since the save stay until the saved route is put back. */
+  stopEditing(): void {
+    if (this.pointsState().length > 0) this.viewingState.set(true);
+  }
+
   /**
    * Puts a saved route back in place of the edited one on screen, without any request. One step of
    * history, so undo brings the edit back.
@@ -942,7 +982,9 @@ export class PlannerStore {
   revertToSaved(saved: RestorableRoute): void {
     this.record();
     const undo = this.undoStack();
+    const viewing = this.viewingState();
     this.loadSaved(saved);
+    this.viewingState.set(viewing);
     this.undoStack.set(undo);
   }
 
@@ -1111,6 +1153,7 @@ export class PlannerStore {
 
   /** Goes back to the state before the last change. The route of that state is not computed again. */
   undo(): void {
+    if (this.viewing()) return;
     const stack = this.undoStack();
     const target = stack[stack.length - 1];
     if (!target) return;
@@ -1122,6 +1165,7 @@ export class PlannerStore {
 
   /** Does again the change that was undone last, until a new change is made. */
   redo(): void {
+    if (this.viewing()) return;
     const stack = this.redoStack();
     const target = stack[stack.length - 1];
     if (!target) return;

@@ -1003,8 +1003,58 @@ describe('PlannerStore', () => {
         durationSeconds: 300,
       };
 
+      describe('viewing', () => {
+        beforeEach(() => store.loadSaved(saved));
+
+        it('starts when a saved route is opened, not for a route being planned', () => {
+          expect(store.viewing()).toBe(true);
+          store.clear();
+          expect(store.viewing()).toBe(false);
+        });
+
+        it('refuses every change of the route', () => {
+          store.insertPoint(1, [3.1, 45.1]);
+          store.appendPoint([3.3, 45.3]);
+          store.addPoint([3.4, 45.4]);
+          store.clickPoint([3.5, 45.5]);
+          store.movePoint(0, [3.05, 45.05]);
+          store.reverse();
+          store.removePoint(1);
+          store.setStart([3.6, 45.6]);
+          store.setEnd([3.7, 45.7]);
+          store.setProfile('gravel');
+          store.setAlternatives(2);
+          store.closeLoop();
+          store.startDrag();
+          expect(store.points()).toEqual(saved.points);
+          expect(store.profile()).toBe('road');
+          expect(store.alternatives()).toBe(1);
+          expect(store.dragging()).toBe(false);
+          expect(store.canUndo()).toBe(false);
+        });
+
+        it('edits the original once editing starts, and views again when done', () => {
+          store.startEditing();
+          store.insertPoint(1, [3.1, 45.1]);
+          expect(store.points().length).toBe(3);
+          store.stopEditing();
+          expect(store.viewing()).toBe(true);
+          store.undo();
+          expect(store.points().length).toBe(3);
+        });
+
+        it('keeps the mode when the saved route is put back', () => {
+          store.markSaved({ id: 'abc', name: 'Loop' });
+          store.startEditing();
+          store.insertPoint(1, [3.1, 45.1]);
+          store.revertToSaved(saved);
+          expect(store.viewing()).toBe(false);
+        });
+      });
+
       it('is edited only once its points differ from the saved ones', () => {
         store.loadSaved(saved);
+        store.startEditing();
         store.markSaved({ id: 'abc', name: 'Loop' });
         expect(store.editedFrom()).toBeNull();
         store.insertPoint(1, [3.1, 45.1]);
@@ -1021,6 +1071,7 @@ describe('PlannerStore', () => {
 
       it('keeps the flag of an imported track with its reference', () => {
         store.loadSaved(saved);
+        store.startEditing();
         store.markSaved({ id: 'abc', name: 'Loop', trace: true });
         expect(store.savedAs()).toEqual({
           id: 'abc',
@@ -1037,6 +1088,7 @@ describe('PlannerStore', () => {
 
       it('keeps the saved geometry to draw under the edited route, and only then', () => {
         store.loadSaved(saved);
+        store.startEditing();
         store.markSaved({ id: 'abc', name: 'Loop' });
         expect(store.savedTrace()).toBeNull();
         store.insertPoint(1, [3.1, 45.1]);
@@ -1047,6 +1099,7 @@ describe('PlannerStore', () => {
 
       it('goes back to the saved route in one step that undo takes back', () => {
         store.loadSaved(saved);
+        store.startEditing();
         store.markSaved({ id: 'abc', name: 'Loop' });
         store.insertPoint(1, [3.1, 45.1]);
         store.revertToSaved(saved);
@@ -1080,6 +1133,7 @@ describe('PlannerStore', () => {
       };
       const open = (trace = true) => {
         store.loadSaved(track);
+        store.startEditing();
         store.markSaved({
           id: 'abc',
           name: 'Track',

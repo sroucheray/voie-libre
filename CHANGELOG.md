@@ -5,6 +5,7 @@ What changed in each version, written for the people who use the app. The newest
 ## Next version
 
 - **Your route is still there after a reload.** The saved route (or imported track) on screen comes back when you reload the page, as if you had opened it from the list. A route you were planning and had not saved is not kept.
+- **A saved route opens for looking, and editing is a choice.** A route opened from the list, imported or brought back after a reload can no longer be changed by mistake: press "Edit this route" to change it, and "Done" to go back to looking (it asks first if you made changes, which are dropped). A route you are planning is editable as before.
 
 ## 0.6.2 — December 30, 2026
 

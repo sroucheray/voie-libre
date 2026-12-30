@@ -32,6 +32,6 @@ Two things are awkward with saved routes:
 ## Plan
 
 1. Back after a reload. → verify: spec and a reload in a browser.
-2. The mode in `PlannerStore` and the actions it refuses. → verify: store spec.
+2. The mode in `PlannerStore` and the actions it refuses. → verify: store spec. **Done.**
 3. The map, the markers and the menus follow the mode; Undo and Redo hide. → verify: planner spec.
-4. "Edit this route" and "Done" in the status line and the phone sheet; copy in en and fr; docs and changelog. → verify: spec and a look at the screen.
+4. "Edit this route" and "Done" in the status line and the phone sheet; copy in en and fr; docs and changelog. → verify: spec and a look at the screen. **Done in the status line (the phone sheet shows the same one); a look at the screen is left.**
