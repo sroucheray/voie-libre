@@ -2,7 +2,7 @@
 
 What changed in each version, written for the people who use the app. The newest comes first. The code, the reasons behind each change and the technical notes are in [docs/features](docs/features/README.md).
 
-## Next version
+## 0.6.1 — décembre 30, 2026
 
 - **Passes over the same street are told apart.** When a route goes through the same place more than once (a loop that comes back along a street, several laps), each pass now has its own line beside the other, with its own arrow, instead of one line drawn over itself. The two-way arrow is gone: the arrows now show each pass. Each pass also has its number (1, 2, 3…) on its line, always readable from the bottom even when you turn the map, and a route like this is shaded from a light colour at its start to a dark one at its end (when the route is not coloured by surface or grade).
 
