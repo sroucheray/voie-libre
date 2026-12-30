@@ -523,6 +523,57 @@ describe('Saved routes', () => {
     });
   });
 
+  describe('after a reload', () => {
+    /** What a reload does: the page is gone, the saved routes and the device's storage stay. */
+    async function reload(view: Awaited<ReturnType<typeof render>>) {
+      view.fixture.destroy();
+      TestBed.inject(PlannerStore).clear();
+      const again = await render();
+      // `render` hands out the first map of the test: the new page has its own.
+      return Object.assign(again, { driver: drivers.at(-1)! });
+    }
+
+    it('opens again the saved route that was on screen, without calculating it', async () => {
+      const view = await renderWithSavedRoute();
+      const id = (await routeStore.list())[0].id;
+      expect(localStorage.getItem('vl.open-route')).toBe(id);
+      const requests = calls;
+      const again = await reload(view);
+      await again.settle(5 * ROUTE_DEBOUNCE_MS);
+      expect(again.driver.routes).toEqual([geometry]);
+      expect(calls).toBe(requests);
+      expect(again.text()).toContain('Saved:');
+    });
+
+    it('keeps the saved route of a route edited since its save', async () => {
+      const view = await renderWithSavedRoute();
+      const id = (await routeStore.list())[0].id;
+      await view.edit();
+      expect(localStorage.getItem('vl.open-route')).toBe(id);
+    });
+
+    it('restores nothing once the route was cleared', async () => {
+      const view = await renderWithSavedRoute();
+      (view.root.querySelector('.clear') as HTMLButtonElement).click();
+      await view.settle(ROUTE_DEBOUNCE_MS + 10);
+      expect(localStorage.getItem('vl.open-route')).toBeNull();
+      const again = await reload(view);
+      await again.settle(5 * ROUTE_DEBOUNCE_MS);
+      expect(again.driver.routes).toEqual([]);
+    });
+
+    it('restores nothing, and says nothing, when the route is gone', async () => {
+      const view = await renderWithSavedRoute();
+      const id = (await routeStore.list())[0].id;
+      await routeStore.delete(id);
+      const again = await reload(view);
+      await again.settle(5 * ROUTE_DEBOUNCE_MS);
+      expect(again.driver.routes).toEqual([]);
+      expect(again.root.querySelector('.error')).toBeNull();
+      expect(localStorage.getItem('vl.open-route')).toBeNull();
+    });
+  });
+
   describe('opening', () => {
     it('opens a route from its name, which is stretched over the whole card', async () => {
       const view = await renderWithSavedRoute();

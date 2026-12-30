@@ -128,6 +128,9 @@ function fileKind(name: string, text: string): 'gpx' | 'backup' | null {
 /** The longest name a route can be given. */
 export const NAME_MAX_LENGTH = 120;
 
+/** Where the id of the saved route on screen is kept, to open it again after a reload. */
+const OPEN_ROUTE_KEY = 'vl.open-route';
+
 @Component({
   selector: 'vl-saved-routes',
   imports: [TranslocoPipe, NgTemplateOutlet, Modal],
@@ -246,8 +249,19 @@ export class SavedRoutes {
   });
   protected readonly name = computed(() => this.draft() ?? this.defaultName());
 
+  /** Set once the route that was on screen before a reload has been looked for. */
+  private readonly restored = signal(false);
+
   constructor() {
-    void this.refresh();
+    void this.refresh().then(() => this.restoreOpenRoute());
+    // The saved route on screen is kept on the device, to come back after a reload. A route
+    // being planned (not saved), or none, keeps nothing.
+    effect(() => {
+      if (!this.restored()) return;
+      const id = this.planner.savedAs()?.id ?? this.planner.editedFrom()?.id;
+      if (id) localStorage.setItem(OPEN_ROUTE_KEY, id);
+      else localStorage.removeItem(OPEN_ROUTE_KEY);
+    });
     // A short link was made or removed in the share dialog: read the records again.
     let seen = this.shareDialog.changed();
     effect(() => {
@@ -926,6 +940,20 @@ export class SavedRoutes {
         this.busyId.set(null);
       }
     });
+  }
+
+  /** Opens again the saved route that was on screen before the page was reloaded, if any. */
+  private async restoreOpenRoute(): Promise<void> {
+    const id = localStorage.getItem(OPEN_ROUTE_KEY);
+    // Only into an empty planner, and for a route that is still there (nothing is said otherwise).
+    if (
+      id &&
+      this.planner.points().length === 0 &&
+      this.routes().some((route) => route.id === id)
+    ) {
+      await this.open(id);
+    }
+    this.restored.set(true);
   }
 
   private async refresh(): Promise<void> {

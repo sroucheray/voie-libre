@@ -2,6 +2,10 @@
 
 What changed in each version, written for the people who use the app. The newest comes first. The code, the reasons behind each change and the technical notes are in [docs/features](docs/features/README.md).
 
+## Next version
+
+- **Your route is still there after a reload.** The saved route (or imported track) on screen comes back when you reload the page, as if you had opened it from the list. A route you were planning and had not saved is not kept.
+
 ## 0.6.2 — December 30, 2026
 
 - **The shade shows with surface and grade colours too.** The light-to-dark shade along a route with several passes was hidden under the colours of the surface and of the grade, which are on by default: a thin line of the shade now sits on top of them.
