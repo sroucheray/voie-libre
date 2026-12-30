@@ -63,7 +63,8 @@
 }
 
 // After a save, the form gives way to this line until the route is edited.
-.saved-notice {
+.saved-notice,
+.edited-notice {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -84,6 +85,12 @@
 
 .saved-notice__tick {
   color: var(--map-marker-start);
+}
+
+.saved-notice__hint {
+  flex-basis: 100%;
+  color: var(--color-text-2);
+  font-size: var(--font-size-sm);
 }
 
 .saved-notice__link {

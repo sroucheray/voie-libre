@@ -43,6 +43,11 @@ export interface SavedRoute extends PlannedRoute {
    * route itself is kept once. Absent for one lap, and for a route that is no loop.
    */
   laps?: number;
+  /**
+   * True for a route imported from a file: its geometry is the track of the file, not a
+   * calculation. Absent for every other route, and for routes saved before it was kept.
+   */
+  trace?: boolean;
   /** Present while the route is shared by link. The shared copy is a snapshot, never updated. */
   share?: ShareInfo;
 }
@@ -60,4 +65,5 @@ export type NewSavedRoute = Pick<
   | 'elevationSource'
   | 'surfaces'
   | 'loop'
+  | 'trace'
 >;

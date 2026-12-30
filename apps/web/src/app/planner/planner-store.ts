@@ -17,6 +17,14 @@ export type RestorableRoute = Pick<
   | 'loop'
 >;
 
+/** The saved route the route on screen is, or comes from. */
+export interface SavedRef {
+  id: string;
+  name: string;
+  /** The saved route is an imported track, not a calculation. */
+  trace?: boolean;
+}
+
 export const PROFILES = ['road', 'gravel', 'running', 'trail'] as const;
 export type Profile = (typeof PROFILES)[number];
 
@@ -896,6 +904,17 @@ export class PlannerStore {
     }));
   }
 
+  /**
+   * Puts a saved route back in place of the edited one on screen, without any request. One step of
+   * history, so undo brings the edit back.
+   */
+  revertToSaved(saved: RestorableRoute): void {
+    this.record();
+    const undo = this.undoStack();
+    this.loadSaved(saved);
+    this.undoStack.set(undo);
+  }
+
   /** Sets the points, remembering the change when it is one a stretch of the route can absorb. */
   private setPoints(next: LngLat[], edit?: EditOf): void {
     this.record();
@@ -957,7 +976,16 @@ export class PlannerStore {
   );
 
   /** The saved route the inputs on screen belong to (just saved or opened), for the confirmation. */
-  private readonly savedRef = signal<{ id: string; name: string } | null>(null);
+  private readonly savedRef = signal<SavedRef | null>(null);
+
+  /**
+   * The saved route the route on screen comes from, once it was edited: what "Back to the saved
+   * route" would bring back. `null` for a route that does not come from a saved one, and while
+   * nothing differs from it.
+   */
+  readonly editedFrom = computed(() =>
+    this.unsaved() ? this.savedRef() : null,
+  );
 
   /**
    * The saved route that is exactly what is on screen: set when it was just saved or opened,
@@ -974,14 +1002,16 @@ export class PlannerStore {
   private highlightTimer: ReturnType<typeof setTimeout> | null = null;
 
   /** The route on screen was just saved: it is no longer unsaved work. */
-  markSaved(ref?: { id: string; name: string }): void {
+  markSaved(ref?: SavedRef): void {
     this.savedSignature.set(this.signature());
     this.savedRef.set(ref ?? null);
   }
 
   /** A saved route was renamed or deleted: the confirmation follows. */
   renameSaved(id: string, name: string): void {
-    this.savedRef.update((ref) => (ref?.id === id ? { id, name } : ref));
+    this.savedRef.update((ref) =>
+      ref?.id === id ? { ...ref, id, name } : ref,
+    );
   }
 
   forgetSaved(id: string): void {

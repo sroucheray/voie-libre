@@ -65,6 +65,7 @@ export function buildBackup(
       ...(r.elevationSource ? { elevationSource: r.elevationSource } : {}),
       ...(r.surfaces === undefined ? {} : { surfaces: r.surfaces }),
       ...(r.loop ? { loop: r.loop } : {}),
+      ...(r.trace ? { trace: true } : {}),
       ...(r.laps && r.laps > 1 ? { laps: r.laps } : {}),
     })),
   });
@@ -167,6 +168,7 @@ function readRoute(value: unknown): BackupRoute | null {
     ...(source ? { elevationSource: source } : {}),
     ...(surfaces === undefined ? {} : { surfaces }),
     ...(loop ? { loop } : {}),
+    ...(value['trace'] === true ? { trace: true } : {}),
     ...(laps ? { laps: laps as number } : {}),
   };
 }

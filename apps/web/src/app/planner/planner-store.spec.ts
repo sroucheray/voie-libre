@@ -990,6 +990,67 @@ describe('PlannerStore', () => {
       expect(store.canRedo()).toBe(false);
     });
 
+    describe('the saved route on screen', () => {
+      const saved = {
+        points: [
+          [3, 45],
+          [3.2, 45.2],
+        ] as [number, number][],
+        profile: 'road' as const,
+        geometry: route.geometry,
+        distanceMeters: 1000,
+        ascentMeters: 10,
+        durationSeconds: 300,
+      };
+
+      it('is edited only once its points differ from the saved ones', () => {
+        store.loadSaved(saved);
+        store.markSaved({ id: 'abc', name: 'Loop' });
+        expect(store.editedFrom()).toBeNull();
+        store.insertPoint(1, [3.1, 45.1]);
+        expect(store.editedFrom()).toEqual({ id: 'abc', name: 'Loop' });
+        store.undo();
+        expect(store.editedFrom()).toBeNull();
+      });
+
+      it('does not come from a saved route when none was saved or opened', () => {
+        computed();
+        store.insertPoint(1, [3.1, 45.1]);
+        expect(store.editedFrom()).toBeNull();
+      });
+
+      it('keeps the flag of an imported track with its reference', () => {
+        store.loadSaved(saved);
+        store.markSaved({ id: 'abc', name: 'Loop', trace: true });
+        expect(store.savedAs()).toEqual({
+          id: 'abc',
+          name: 'Loop',
+          trace: true,
+        });
+        store.renameSaved('abc', 'Renamed');
+        expect(store.savedAs()).toEqual({
+          id: 'abc',
+          name: 'Renamed',
+          trace: true,
+        });
+      });
+
+      it('goes back to the saved route in one step that undo takes back', () => {
+        store.loadSaved(saved);
+        store.markSaved({ id: 'abc', name: 'Loop' });
+        store.insertPoint(1, [3.1, 45.1]);
+        store.revertToSaved(saved);
+        store.markSaved({ id: 'abc', name: 'Loop' });
+        expect(store.points()).toHaveLength(2);
+        expect(store.routes()[0]?.geometry).toBe(route.geometry);
+        expect(store.editedFrom()).toBeNull();
+        expect(store.canUndo()).toBe(true);
+        store.undo();
+        expect(store.points()).toHaveLength(3);
+        expect(store.editedFrom()).toEqual({ id: 'abc', name: 'Loop' });
+      });
+    });
+
     it('goes along with the removal toast', () => {
       computed();
       store.insertPoint(1, [3.1, 45.1]);

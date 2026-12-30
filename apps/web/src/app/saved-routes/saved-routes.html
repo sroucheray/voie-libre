@@ -16,8 +16,23 @@
       >
         {{ 'saved.showInList' | transloco }}
       </button>
+      @if (saved.trace) {
+      <span class="saved-notice__hint"
+        >{{ 'saved.traceHint' | transloco }}</span
+      >
+      }
     </div>
-    } @else {
+    } @else { @if (planner.editedFrom(); as origin) {
+    <!-- Edited since it was saved: say which route it comes from, and offer the way back. -->
+    <div class="edited-notice" role="status">
+      <span class="saved-notice__text">
+        {{ 'saved.editedSince' | transloco : { name: origin.name } }}
+      </span>
+      <button type="button" class="saved-notice__link" (click)="backToSaved()">
+        {{ 'saved.backToSaved' | transloco }}
+      </button>
+    </div>
+    }
     <form class="save" (submit)="$event.preventDefault(); save()">
       <label>
         {{ 'saved.name' | transloco }}

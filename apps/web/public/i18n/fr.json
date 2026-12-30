@@ -326,6 +326,9 @@
       "within": "Autour de {{place}}"
     },
     "savedAs": "Enregistré : {{name}}",
+    "traceHint": "Trace importée : affichée comme dans le fichier, non calculée.",
+    "editedSince": "Modifié depuis l'enregistrement de « {{name}} »",
+    "backToSaved": "Revenir au parcours enregistré",
     "showInList": "Voir dans Enregistrés",
     "nameCount": "{{count}} / {{max}}",
     "shareGpx": "Partager le GPX…",

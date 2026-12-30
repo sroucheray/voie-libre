@@ -373,6 +373,30 @@ describe('Saved routes', () => {
       expect(view.root.querySelector('.save')).not.toBeNull();
     });
 
+    it('offers the way back to the saved route once it was edited, and takes it', async () => {
+      const view = await render();
+      await view.plan();
+      view.save().click();
+      await view.settle();
+      await view.edit();
+      view.root.querySelector<HTMLButtonElement>('[role="tab"]')?.click();
+      view.fixture.detectChanges();
+      const notice = view.root.querySelector('.edited-notice') as HTMLElement;
+      expect(notice.textContent).toContain(
+        'Changed since “Road, 41 km” was saved',
+      );
+      const back = notice.querySelector<HTMLButtonElement>(
+        '.saved-notice__link',
+      )!;
+      expect(back.textContent).toContain('Back to the saved route');
+      back.click();
+      await view.settle();
+      expect(
+        (view.root.querySelector('.saved-notice') as HTMLElement).textContent,
+      ).toContain('Saved: Road, 41 km');
+      expect(await routeStore.list()).toHaveLength(1);
+    });
+
     it('keeps a name on one line: a line break becomes a space, Enter saves', async () => {
       const view = await render();
       await view.plan();
@@ -1402,6 +1426,15 @@ describe('Saved routes', () => {
       expect(lines[3]).toContain('This kind of file cannot be imported');
       // Several files: none is put on the map.
       expect(view.driver.routes).toHaveLength(0);
+    });
+
+    it('keeps a mark on an imported track and says it is not calculated', async () => {
+      const view = await render();
+      await chooseFiles(view, [{ name: 'a.gpx', content: gpx('First') }]);
+      expect((await routeStore.list())[0].trace).toBe(true);
+      expect(
+        view.root.querySelector('.saved-notice__hint')?.textContent,
+      ).toContain('not calculated');
     });
 
     const fitBytes = (name = 'Boucle de la Ventouse') =>

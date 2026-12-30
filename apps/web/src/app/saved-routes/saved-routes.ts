@@ -46,7 +46,11 @@ import {
   type ImportedRoute,
   parseGpx,
 } from '../import/gpx-import';
-import { PlannerStore, pointRole } from '../planner/planner-store';
+import {
+  PlannerStore,
+  pointRole,
+  type SavedRef,
+} from '../planner/planner-store';
 import {
   ShareError,
   type ShareErrorCode,
@@ -97,6 +101,15 @@ export interface ImportEntry {
 }
 
 /** Which reader a file is for: by its extension, else by what its text starts with. */
+/** What the planner remembers of a saved route it shows. */
+function refOf(saved: SavedRoute): SavedRef {
+  return {
+    id: saved.id,
+    name: saved.name,
+    ...(saved.trace ? { trace: true } : {}),
+  };
+}
+
 function fileKind(name: string, text: string): 'gpx' | 'backup' | null {
   const lower = name.toLowerCase();
   if (lower.endsWith('.gpx')) return 'gpx';
@@ -287,6 +300,23 @@ export class SavedRoutes {
     field.style.height = `${field.scrollHeight}px`;
   }
 
+  /** Puts the saved route back in place of the edited one on screen. Nothing is requested. */
+  protected async backToSaved(): Promise<void> {
+    const ref = this.planner.editedFrom();
+    if (!ref) return;
+    await this.attempt(async () => {
+      const saved = await this.routeStore.get(ref.id);
+      if (!saved) {
+        // Deleted elsewhere (another tab): the way back is gone with it.
+        this.routes.update((routes) => routes.filter((r) => r.id !== ref.id));
+        this.planner.forgetSaved(ref.id);
+        throw new RouteStoreError('not_found');
+      }
+      this.planner.revertToSaved(saved);
+      this.planner.markSaved(refOf(saved));
+    });
+  }
+
   protected showInList(id: string): void {
     this.showSaved.emit(id);
   }
@@ -365,7 +395,7 @@ export class SavedRoutes {
       }
       if (files.length === 1 && shown) {
         this.planner.loadSaved(shown);
-        this.planner.markSaved({ id: shown.id, name: shown.name });
+        this.planner.markSaved(refOf(shown));
       }
       this.importResults.set(entries);
     } finally {
@@ -451,6 +481,7 @@ export class SavedRoutes {
       distanceMeters: imported.distanceMeters,
       ascentMeters: imported.ascentMeters,
       durationSeconds: imported.durationSeconds,
+      trace: true,
     });
     this.routes.update((routes) => [saved, ...routes]);
     const notes = [
@@ -568,7 +599,7 @@ export class SavedRoutes {
       this.replace(updated);
       if (show) {
         this.planner.loadSaved(updated);
-        this.planner.markSaved({ id: updated.id, name: updated.name });
+        this.planner.markSaved(refOf(updated));
       }
       // The pop-up that imported it no longer offers to compute the climb it now has.
       this.importResults.update((entries) =>
@@ -623,7 +654,7 @@ export class SavedRoutes {
         throw new RouteStoreError('not_found');
       }
       this.planner.loadSaved(saved);
-      this.planner.markSaved({ id: saved.id, name: saved.name });
+      this.planner.markSaved(refOf(saved));
     });
   }
 

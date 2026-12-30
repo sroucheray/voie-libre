@@ -326,6 +326,9 @@
       "within": "Around {{place}}"
     },
     "savedAs": "Saved: {{name}}",
+    "traceHint": "Imported track: shown as in the file, not calculated.",
+    "editedSince": "Changed since “{{name}}” was saved",
+    "backToSaved": "Back to the saved route",
     "showInList": "Show in Saved",
     "nameCount": "{{count}} / {{max}}",
     "shareGpx": "Share GPX…",
