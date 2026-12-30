@@ -2,6 +2,7 @@ import { Injectable, computed, signal } from '@angular/core';
 import type { LngLat } from '../core/map/map-factory';
 import type { SavedRoute } from '../storage/saved-route';
 import { applyStretch, type EditWindow, type Stretch } from './local-edit';
+import { traceStopIndexes, withTraceStops } from './trace-stops';
 
 /** What it takes to show a route as it was: a saved route, or one opened from a shared link. */
 export type RestorableRoute = Pick<
@@ -283,6 +284,11 @@ export class PlannerStore {
   private lastEditRoute: PlannedRoute | null = null;
   /** The state a drag on the map started from, while it lasts. */
   private dragBase: Snapshot | null = null;
+  /** While an imported track is dragged: what it takes to put its stops between the ends. */
+  private dragTrace: {
+    geometry: [number, number, number][];
+    indexes: number[];
+  } | null = null;
   private readonly draggingState = signal(false);
   /** True while a marker (or the route, to insert a point) is being dragged on the map. */
   readonly dragging = this.draggingState.asReadonly();
@@ -379,6 +385,7 @@ export class PlannerStore {
   recompute(): void {
     if (!this.canRecompute()) return;
     this.record();
+    this.expandTrace();
     this.refreshing = true;
     this.lastEdit = null;
     this.lastEditRoute = null;
@@ -563,7 +570,9 @@ export class PlannerStore {
     if (points.length < 2) return;
     if (!isLoopOf(points) && points.length >= MAX_POINTS) return;
     this.record();
-    if (!isLoopOf(points)) this.pointsState.set([...points, points[0]]);
+    if (!isLoopOf(points)) {
+      this.pointsState.set(this.shapeLikeTrace(points, [...points, points[0]]));
+    }
     this.loopState.set(mode ?? null);
     this.openState.set(false);
   }
@@ -639,6 +648,15 @@ export class PlannerStore {
   startDrag(): void {
     if (this.dragBase) return;
     this.dragBase = this.snapshot();
+    // The drag is worked out from where it started: the stops of a track are added each time.
+    const geometry = this.savedGeometry();
+    this.dragTrace =
+      geometry && this.savedAs()?.trace && this.pointsState().length === 2
+        ? {
+            geometry,
+            indexes: traceStopIndexes(geometry, MAX_POINTS - 3),
+          }
+        : null;
     this.draggingState.set(true);
   }
 
@@ -671,15 +689,25 @@ export class PlannerStore {
     ) {
       return;
     }
+    const shaped = this.dragTrace
+      ? withTraceStops(
+          base.points,
+          next,
+          this.dragTrace.geometry,
+          this.dragTrace.indexes,
+        )
+      : next;
     this.lastEditRoute = base.routes?.[base.selected] ?? null;
-    this.lastEdit = edit ? { ...edit, previous: base.points, next } : null;
-    this.pointsState.set(next);
+    this.lastEdit =
+      edit && shaped === next ? { ...edit, previous: base.points, next } : null;
+    this.pointsState.set(shaped);
   }
 
   /** The drag ends where it is: one step of history, back to where it started. */
   endDrag(): void {
     const base = this.dragBase;
     this.dragBase = null;
+    this.dragTrace = null;
     this.draggingState.set(false);
     if (!base || base.points === this.pointsState()) return;
     this.undoStack.update((stack) => [...stack, base].slice(-HISTORY_DEPTH));
@@ -690,6 +718,7 @@ export class PlannerStore {
   cancelDrag(): void {
     const base = this.dragBase;
     this.dragBase = null;
+    this.dragTrace = null;
     this.draggingState.set(false);
     if (base && base.points !== this.pointsState()) this.restore(base);
   }
@@ -835,6 +864,7 @@ export class PlannerStore {
   setProfile(profile: Profile): void {
     if (profile === this.profileState()) return;
     this.record();
+    this.expandTrace();
     this.profileState.set(profile);
   }
 
@@ -842,6 +872,7 @@ export class PlannerStore {
     const clamped = Math.min(MAX_ALTERNATIVES, Math.max(1, Math.round(count)));
     if (clamped === this.alternativesState()) return;
     this.record();
+    this.expandTrace();
     this.alternativesState.set(clamped);
   }
 
@@ -916,7 +947,8 @@ export class PlannerStore {
   }
 
   /** Sets the points, remembering the change when it is one a stretch of the route can absorb. */
-  private setPoints(next: LngLat[], edit?: EditOf): void {
+  private setPoints(requested: LngLat[], edit?: EditOf): void {
+    const next = this.shapeLikeTrace(this.pointsState(), requested);
     this.record();
     // A second edit made before the route of the first is in place starts from a route that is not
     // the one of its points: it cannot be applied to it.
@@ -925,10 +957,36 @@ export class PlannerStore {
       this.routesFor === this.currentSignature()
         ? (this.routesState()[this.selectedState()] ?? null)
         : null;
-    this.lastEdit = edit
-      ? { ...edit, previous: this.pointsState(), next }
-      : null;
+    // Stops added to keep the shape of a track change more than the edit says: no local edit.
+    this.lastEdit =
+      edit && next === requested
+        ? { ...edit, previous: this.pointsState(), next }
+        : null;
     this.pointsState.set(next);
+  }
+
+  /**
+   * An imported track has its two ends and a shape of hundreds of points; calculated again from
+   * its ends alone it would become the shortest way between them. The first edit of one that is
+   * still as imported therefore puts stops along the track, so that the calculation follows it
+   * (see `trace-stops.ts`). Returns `next` itself when there is nothing to add.
+   */
+  private shapeLikeTrace(old: readonly LngLat[], next: LngLat[]): LngLat[] {
+    const geometry = this.savedGeometry();
+    if (!geometry || !this.savedAs()?.trace || old.length !== 2) return next;
+    return withTraceStops(
+      old,
+      next,
+      geometry,
+      traceStopIndexes(geometry, MAX_POINTS - next.length),
+    );
+  }
+
+  /** The stops of an imported track, put between its ends before a change that is no move of a point. */
+  private expandTrace(): void {
+    const points = this.pointsState();
+    const shaped = this.shapeLikeTrace(points, points);
+    if (shaped !== points) this.pointsState.set(shaped);
   }
 
   /** The current state, with the routes only if they are those of the current inputs. */

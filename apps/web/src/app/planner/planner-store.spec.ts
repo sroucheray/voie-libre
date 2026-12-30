@@ -1061,6 +1061,88 @@ describe('PlannerStore', () => {
       });
     });
 
+    describe('an imported track', () => {
+      // 101 vertices going east with a bend of 0.05 degrees in the middle: about 80 km.
+      const geometry: [number, number, number][] = Array.from(
+        { length: 101 },
+        (_, i) => [3 + i * 0.001, 45 + 0.05 * (1 - Math.abs(i - 50) / 50), 100],
+      );
+      const track = {
+        points: [
+          [geometry[0][0], geometry[0][1]],
+          [geometry[100][0], geometry[100][1]],
+        ] as [number, number][],
+        profile: 'road' as const,
+        geometry,
+        distanceMeters: 80000,
+        ascentMeters: 10,
+        durationSeconds: 9000,
+      };
+      const open = (trace = true) => {
+        store.loadSaved(track);
+        store.markSaved({
+          id: 'abc',
+          name: 'Track',
+          ...(trace ? { trace } : {}),
+        });
+      };
+
+      it('gets stops along its shape on its first edit, ends kept', () => {
+        open();
+        store.insertPoint(1, [3.06, 45.0405]);
+        const points = store.points();
+        expect(points.length).toBeGreaterThan(3);
+        expect(points[0]).toEqual(track.points[0]);
+        expect(points[points.length - 1]).toEqual(track.points[1]);
+        // The new place is among the stops, in track order (the bend is at the middle).
+        expect(points).toContainEqual([3.06, 45.0405]);
+        const lngs = points.map((p) => p[0]);
+        expect(lngs).toEqual([...lngs].sort((a, b) => a - b));
+        // Undo brings the track back as it was: its two ends.
+        store.undo();
+        expect(store.points()).toEqual(track.points);
+      });
+
+      it('gets them when the profile changes, or when it is calculated again', () => {
+        open();
+        store.setProfile('gravel');
+        expect(store.points().length).toBeGreaterThan(2);
+        store.undo();
+        expect(store.points()).toHaveLength(2);
+        store.recompute();
+        expect(store.points().length).toBeGreaterThan(2);
+      });
+
+      it('gets them in a drag, which is worked out from where it started', () => {
+        open();
+        store.startDrag();
+        store.dragTo({ kind: 'move', index: 1, point: [3.2, 45.2] });
+        const first = store.points();
+        expect(first.length).toBeGreaterThan(2);
+        expect(first[first.length - 1]).toEqual([3.2, 45.2]);
+        store.dragTo({ kind: 'move', index: 1, point: [3.25, 45.25] });
+        expect(store.points()).toHaveLength(first.length);
+        expect(store.points()[store.points().length - 1]).toEqual([
+          3.25, 45.25,
+        ]);
+        store.endDrag();
+        store.undo();
+        expect(store.points()).toEqual(track.points);
+      });
+
+      it('is left alone when it is no imported track, or once it has stops', () => {
+        open(false);
+        store.setProfile('gravel');
+        expect(store.points()).toHaveLength(2);
+        store.undo();
+        open();
+        store.insertPoint(1, [3.06, 45.0405]);
+        const count = store.points().length;
+        store.insertPoint(1, [3.01, 45.01]);
+        expect(store.points()).toHaveLength(count + 1);
+      });
+    });
+
     it('goes along with the removal toast', () => {
       computed();
       store.insertPoint(1, [3.1, 45.1]);

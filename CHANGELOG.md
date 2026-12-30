@@ -9,6 +9,7 @@ What changed in each version, written for the people who use the app. The newest
 - **A start screen instead of plain text.** While the app loads, you now see the logo on a clean background instead of a page of unstyled text.
 - **You can tell what is on screen.** A route you edited says which saved route it comes from, with a button to go back to it (and undo brings your edit back). An imported track says it is shown as in the file and not calculated, and warns you when an edit will calculate it again. While you edit, the saved route stays on the map as a thin grey dashed line, so you can see what changed.
 - **Update a saved route, or keep a copy.** When you edit a route that comes from a saved one, "Update" replaces the saved route and "Save a copy" adds a new one beside it.
+- **An imported track keeps its shape when you edit it.** Before, moving a point or calculating again turned a GPX track into the shortest way between its ends. Now the first edit places stops along the track, so the new route follows it.
 
 ## 0.5.1 — December 29, 2026
 
