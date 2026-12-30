@@ -27,3 +27,5 @@ A stretch is "both ways" when most of it lies within 12 m of another part of the
 ## How it went
 
 First version: chevrons on the line everywhere, which failed for an out-and-back; then half arrows beside the line (five shapes compared, the harpoon ⇁ chosen); then chevrons for one way and harpoons for both ways. The user then asked for Unicode-like arrows that look alike, all on the route: → for one way and ⇄ for both ways, both from one drawing routine (`drawArrows`). `directionRuns` samples every 8 m along each segment, finds a sample of another segment within 12 m going the other way (a grid of 12 m cells, so it stays fast), and marks a segment double when half of its samples match; the second pass over a double stretch is `echo`. The layers read a second source (`planner-route-direction`) of one line per run, with a `kind`. Seen on the real map with a made-up lollipop: ⇄ along the stem, → along the loop.
+
+**Later:** the ⇄ and the `echo` stretches were replaced by lanes (passes drawn side by side, each with its own →): see [route-lanes.md](route-lanes.md).

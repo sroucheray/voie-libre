@@ -28,8 +28,6 @@ A stretch counts as shared when most of it lies within 12 m of another part of t
 - A street ridden three times or more: the third pass shares a lane with another.
 - A number or a colour per pass.
 
-## Plan
+## How it went
 
-1. `laneRuns`: the lane of each stretch, pure, tested. → verify: spec.
-2. The lines, surfaces, grades and arrows carry the lane; the driver offsets them; the ⇄ layer and image go. → verify: geojson spec, lint, type-check.
-3. Look at the real map; docs and changelog. → verify: screenshot of both routes.
+Asked after the shared route of a Saint-Sylvestre race: its data had almost no stretch ridden twice the same way (6 of 151 segments) but 94 ridden in opposite directions, so the first cut was the out-and-backs; the same-direction case came second. `segmentLanes` reuses the 8 m samples, the 12 m grid and the 30 m smoothing of the old `directionRuns`, which it replaces (no `kind`, no `echo`). Same-direction passes needed a gap along the route (100 m) so that a line never meets itself. Lanes are cut into the data (`lane` property) and moved by `line-offset`, because a pixel offset keeps its look at every zoom, where a shift in meters would vanish zoomed out. Seen on a real map with the route of the shared link: the long street of the race shows two lines, `←` and `→`, side by side, and so do the other shared streets. A third pass over a street shares a lane with another one.

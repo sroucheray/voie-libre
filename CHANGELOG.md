@@ -2,6 +2,10 @@
 
 What changed in each version, written for the people who use the app. The newest comes first. The code, the reasons behind each change and the technical notes are in [docs/features](docs/features/README.md).
 
+## Next version
+
+- **Passes over the same street are told apart.** When a route goes through the same place more than once (a loop that comes back along a street, several laps), each pass now has its own line beside the other, with its own arrow, instead of one line drawn over itself. The two-way arrow is gone: the arrows now show each pass.
+
 ## 0.6.0 — December 30, 2026
 
 - **A Running profile.** Next to Road, Gravel and Trail, "Running" plans a run on streets, cycle paths and firm tracks, away from main roads. Trail keeps footpaths and tracks first. Points you place snap to the nearest street or path, loops by duration start from 10 km/h, and an exported course is a running one.
