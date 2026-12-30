@@ -549,6 +549,8 @@ export async function createMapLibreDriver(
 
   /** The routes are faded while a computation that takes a while is under way. */
   let stale = false;
+  // A route only looked at: no click, drag, menu or ghost, and the markers stay where they are.
+  let locked = false;
   const STALE_OPACITY = 0.4;
   const pushStale = () => {
     for (const id of [
@@ -667,7 +669,7 @@ export async function createMapLibreDriver(
       : [];
     if (hits.length > 0) {
       handlers.onSelectRoute(Number(hits[0].properties?.['index']));
-    } else if (!isTouchGesture(lastTouchAt, Date.now())) {
+    } else if (!locked && !isTouchGesture(lastTouchAt, Date.now())) {
       handlers.onClick([event.lngLat.lng, event.lngLat.lat]);
     }
   };
@@ -745,6 +747,10 @@ export async function createMapLibreDriver(
     lngLat: { lng: number; lat: number };
     originalEvent?: MouseEvent;
   }) => {
+    if (locked) {
+      hideGhost();
+      return;
+    }
     if (!ghostSpec || !finePointer || !ghostMarker || !ghostElement) return;
     // The marker being dragged trails the pointer: no ghost of the next point meanwhile.
     if (dragging) {
@@ -906,7 +912,7 @@ export async function createMapLibreDriver(
     originalEvent?: MouseEvent | TouchEvent;
     preventDefault(): void;
   }) => {
-    if (routeDrag || !map.getLayer(SELECTED_LAYER)) return;
+    if (locked || routeDrag || !map.getLayer(SELECTED_LAYER)) return;
     const touch = event.type === 'touchstart';
     if (touch && (event.originalEvent as TouchEvent).touches?.length > 1)
       return;
@@ -970,6 +976,7 @@ export async function createMapLibreDriver(
   }) => {
     const target = event.originalEvent?.target as Element | null | undefined;
     if (target?.closest?.('.planner-marker')) return;
+    if (locked) return;
     event.originalEvent?.preventDefault();
     endRouteDrag();
     suppressClick = true;
@@ -1016,6 +1023,7 @@ export async function createMapLibreDriver(
   /** Right click and long press may both report the same gesture: ask for the menu only once. */
   let menuAskedAt = 0;
   const requestPointMenu = (index: number) => {
+    if (locked) return;
     if (Date.now() - menuAskedAt < 800) return;
     // The marker just put by a long press lies under the finger: the browser's own context menu of
     // that press must not open the menu of that marker.
@@ -1112,7 +1120,7 @@ export async function createMapLibreDriver(
       element.addEventListener('touchcancel', stopPress);
       const marker = new maplibre.Marker({
         element,
-        draggable: true,
+        draggable: !locked,
         clickTolerance: 5,
       })
         .setLngLat(spec.lngLat)
@@ -1198,6 +1206,12 @@ export async function createMapLibreDriver(
       routes = next;
       selected = nextSelected;
       pushRoutes();
+    },
+    setLocked(next: boolean) {
+      if (locked === next) return;
+      locked = next;
+      hideGhost();
+      drawMarkers();
     },
     setStale(next: boolean) {
       stale = next;

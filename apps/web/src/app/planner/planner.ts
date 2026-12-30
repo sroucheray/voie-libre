@@ -187,6 +187,7 @@ export class Planner {
   protected readonly helpKey = computed(() => {
     const count = this.store.points().length;
     const touch = this.touchScreen ? 'Touch' : '';
+    if (this.store.viewing()) return 'planner.hint.viewing';
     if (this.store.dragging()) return 'planner.hint.dragging';
     if (this.reorder()) return 'planner.hint.reordering';
     if (count === 0) return `planner.hint.start${touch}`;
@@ -428,11 +429,16 @@ export class Planner {
                       : `${index}`,
               ariaLabel: this.pointName(index),
               loop: loop && role === 'start',
-              finish: open
-                ? this.transloco.translate('planner.open.finish', {}, language)
-                : undefined,
+              finish:
+                open && !this.store.viewing()
+                  ? this.transloco.translate(
+                      'planner.open.finish',
+                      {},
+                      language,
+                    )
+                  : undefined,
               closable:
-                role === 'start' && this.canClose()
+                role === 'start' && !this.store.viewing() && this.canClose()
                   ? this.transloco.translate('planner.loop.hint', {}, language)
                   : undefined,
             },
@@ -614,6 +620,9 @@ export class Planner {
     });
     effect(() => {
       this.driver()?.setStale(this.computing());
+    });
+    effect(() => {
+      this.driver()?.setLocked(this.store.viewing());
     });
 
     // The selected route in the colours of what it rides on, when the user asked for it.

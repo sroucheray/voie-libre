@@ -569,6 +569,17 @@ describe('Saved routes', () => {
       expect(planner.viewing()).toBe(true);
     });
 
+    it('locks the map and hides undo and redo while viewing', async () => {
+      const view = await openedRoute();
+      const driver = drivers.at(-1)!;
+      expect(driver.locked).toBe(true);
+      expect(view.root.querySelector('.map-history')).toBeNull();
+      TestBed.inject(PlannerStore).startEditing();
+      view.fixture.detectChanges();
+      expect(driver.locked).toBe(false);
+      expect(view.root.querySelector('.map-history')).not.toBeNull();
+    });
+
     it('asks before "Done" drops changes, and puts the saved route back', async () => {
       const view = await openedRoute();
       const planner = TestBed.inject(PlannerStore);

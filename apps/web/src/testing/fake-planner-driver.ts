@@ -43,6 +43,10 @@ export class FakePlannerDriver implements PlannerMapDriver {
     this.grades = geometry ? { geometry, colourDescents } : null;
   }
   stale = false;
+  locked = false;
+  setLocked(locked: boolean) {
+    this.locked = locked;
+  }
   setStale(stale: boolean) {
     this.stale = stale;
   }

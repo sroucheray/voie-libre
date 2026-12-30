@@ -326,6 +326,7 @@ export class PlannerStore {
   /** A closed route with a start and an end that can be opened again to go on. */
   readonly canContinue = computed(
     () =>
+      !this.viewingState() &&
       !this.openState() &&
       this.pointsState().length >= 2 &&
       this.pointsState().length < MAX_POINTS &&
@@ -818,6 +819,7 @@ export class PlannerStore {
    * (a loop needs two stops at least: with one or none, it reads the same both ways).
    */
   readonly canReverse = computed(() => {
+    if (this.viewingState()) return false;
     const points = this.pointsState();
     return points.length >= (isLoopOf(points) ? 4 : 2);
   });

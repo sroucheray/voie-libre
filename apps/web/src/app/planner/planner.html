@@ -14,6 +14,7 @@
   <vl-compute-badge [active]="computing()" />
 
   <!-- On a phone the panel is a closed sheet: undo and redo stay on the map, always within reach. -->
+  @if (!store.viewing()) {
   <div
     class="map-history"
     role="group"
@@ -40,6 +41,7 @@
       ↷
     </button>
   </div>
+  }
 
   <p class="help-bar" aria-live="polite">{{ helpKey() | transloco }}</p>
 
@@ -408,6 +410,7 @@
       (moved)="moveSheetDrag($event)"
       (released)="releaseSheetDrag($event)"
     >
+      @if (!store.viewing()) {
       <div
         class="history"
         role="group"
@@ -432,6 +435,7 @@
           ↷ {{ 'planner.history.redo' | transloco }}
         </button>
       </div>
+      }
 
       <vl-profile-select
         [value]="store.profile()"

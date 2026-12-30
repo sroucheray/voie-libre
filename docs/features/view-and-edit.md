@@ -29,9 +29,11 @@ Two things are awkward with saved routes:
 - Creating a copy when entering editing.
 - Several routes at once.
 
-## Plan
+## How it went
 
-1. Back after a reload. → verify: spec and a reload in a browser.
-2. The mode in `PlannerStore` and the actions it refuses. → verify: store spec. **Done.**
-3. The map, the markers and the menus follow the mode; Undo and Redo hide. → verify: planner spec.
-4. "Edit this route" and "Done" in the status line and the phone sheet; copy in en and fr; docs and changelog. → verify: spec and a look at the screen. **Done in the status line (the phone sheet shows the same one); a look at the screen is left.**
+1. Back after a reload: the id of the open saved route is kept in `localStorage` and reopened once the list is read.
+2. `PlannerStore.viewing`: every method that changes the route returns at once while it is true; `loadSaved` turns it on, `clear` and `startEditing` turn it off, `stopEditing` brings it back, `revertToSaved` keeps the mode.
+3. `PlannerMapDriver.setLocked` stops clicks, route and marker drags, the point menu and the ghost; the help bar says the route is only shown; Undo and Redo are hidden.
+4. "Edit this route" and "Done" sit in the status line (the phone sheet shows the same one); "Done" asks before it drops changes. Looked at in a browser with a real GPX.
+
+Not done: the place fields, the loop dialog and the profile choice stay enabled while viewing (the store ignores them).

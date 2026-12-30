@@ -88,6 +88,8 @@ export interface PlannerMapDriver {
    * faded (and back to full when it is over), so that they do not pass for the answer.
    */
   setStale(stale: boolean): void;
+  /** A route only looked at: clicks, drags, the point menu and the ghost of the next point do nothing. */
+  setLocked(locked: boolean): void;
   /** How many pixels of the map the side panel covers on the left: views keep clear of it (a wide screen). */
   setSideInset(pixels: number): void;
   /** Moves the view so that the whole route is visible. */
