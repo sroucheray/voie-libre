@@ -35,6 +35,7 @@ const ALTERNATIVE_CASING_LAYER = 'planner-routes-alternative-casing';
 const SELECTED_CASING_LAYER = 'planner-routes-selected-casing';
 const ALTERNATIVE_LAYER = 'planner-routes-alternative';
 const SELECTED_LAYER = 'planner-routes-selected';
+const SHADE_LAYER = 'planner-routes-shade';
 const SURFACE_SOURCE = 'planner-surfaces';
 const SURFACE_LAYER = 'planner-surfaces-line';
 const GRADE_SOURCE = 'planner-grades';
@@ -269,6 +270,22 @@ export async function createMapLibreDriver(
         ['*', ['get', 'lane'], pixels],
       ]),
     ) as unknown as ExpressionSpecification;
+    // A route that passes the same place twice goes from a light to a dark shade, start to end
+    // (`along`, from 0 to 1; -1 for a route that does not).
+    const shade = [
+      'case',
+      ['<', ['get', 'along'], 0],
+      PALETTE.route,
+      [
+        'interpolate',
+        ['linear'],
+        ['get', 'along'],
+        0,
+        PALETTE.routeStart,
+        1,
+        PALETTE.routeEnd,
+      ],
+    ] as unknown as ExpressionSpecification;
     map.addLayer({
       id: ALTERNATIVE_CASING_LAYER,
       type: 'line',
@@ -310,21 +327,7 @@ export async function createMapLibreDriver(
       filter: ['==', ['get', 'selected'], true],
       layout: roundLine,
       paint: {
-        // A route that passes the same place twice goes from a light to a dark shade, start to end.
-        'line-color': [
-          'case',
-          ['<', ['get', 'along'], 0],
-          PALETTE.route,
-          [
-            'interpolate',
-            ['linear'],
-            ['get', 'along'],
-            0,
-            PALETTE.routeStart,
-            1,
-            PALETTE.routeEnd,
-          ],
-        ] as unknown as ExpressionSpecification,
+        'line-color': shade,
         'line-width': widthAt(4, 7),
         'line-offset': laneOffset,
       },
@@ -368,6 +371,24 @@ export async function createMapLibreDriver(
           ...PALETTE.gradeLine.slice(1).flatMap((color, i) => [i + 1, color]),
         ] as unknown as ExpressionSpecification,
         'line-width': 6,
+        'line-offset': laneOffset,
+      },
+    });
+    // The same shade as a thin line over the colours of the surface and of the grade, which cover
+    // the route's own line: only a route that has lanes has it.
+    map.addLayer({
+      id: SHADE_LAYER,
+      type: 'line',
+      source: SOURCE,
+      filter: [
+        'all',
+        ['==', ['get', 'selected'], true],
+        ['>=', ['get', 'along'], 0],
+      ],
+      layout: { 'line-cap': 'butt', 'line-join': 'round' },
+      paint: {
+        'line-color': shade,
+        'line-width': 3,
         'line-offset': laneOffset,
       },
     });
@@ -537,6 +558,7 @@ export async function createMapLibreDriver(
       ALTERNATIVE_CASING_LAYER,
       SURFACE_LAYER,
       GRADE_LAYER,
+      SHADE_LAYER,
     ]) {
       if (map.getLayer(id)) {
         map.setPaintProperty(id, 'line-opacity', stale ? STALE_OPACITY : 1);
