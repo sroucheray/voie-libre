@@ -1,6 +1,21 @@
 <section class="saved" [attr.aria-label]="'saved.title' | transloco">
   <h3>{{ 'saved.title' | transloco }}</h3>
 
+  <!-- Edited since it was saved: say which route it comes from, and offer the way back. It shows
+       even when the route is being calculated again, which is when the way back matters. -->
+  <ng-template #editedNotice>
+    @if (planner.editedFrom(); as origin) {
+    <div class="edited-notice" role="status">
+      <span class="saved-notice__text">
+        {{ 'saved.editedSince' | transloco : { name: origin.name } }}
+      </span>
+      <button type="button" class="saved-notice__link" (click)="backToSaved()">
+        {{ 'saved.backToSaved' | transloco }}
+      </button>
+    </div>
+    }
+  </ng-template>
+
   <ng-template #saveForm>
     @if (planner.savedAs(); as saved) {
     <!-- Nothing changed since it was saved (or opened): say so, instead of offering to save again. -->
@@ -22,17 +37,7 @@
       >
       }
     </div>
-    } @else { @if (planner.editedFrom(); as origin) {
-    <!-- Edited since it was saved: say which route it comes from, and offer the way back. -->
-    <div class="edited-notice" role="status">
-      <span class="saved-notice__text">
-        {{ 'saved.editedSince' | transloco : { name: origin.name } }}
-      </span>
-      <button type="button" class="saved-notice__link" (click)="backToSaved()">
-        {{ 'saved.backToSaved' | transloco }}
-      </button>
-    </div>
-    }
+    } @else {
     <form class="save" (submit)="$event.preventDefault(); save()">
       <label>
         {{ 'saved.name' | transloco }}
@@ -63,6 +68,7 @@
     }
   </ng-template>
   @if (!formElsewhere()) {
+  <ng-container [ngTemplateOutlet]="editedNotice" />
   <ng-container [ngTemplateOutlet]="saveForm" />
   }
 

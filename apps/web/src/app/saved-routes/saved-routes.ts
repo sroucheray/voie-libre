@@ -158,6 +158,9 @@ export class SavedRoutes {
   /** "Show in Saved" was pressed on the confirmation: the planner opens the list. */
   readonly showSaved = output<string>();
   readonly saveForm = viewChild.required<TemplateRef<unknown>>('saveForm');
+  /** The line that says the route was edited, with the way back; shown whether or not there is a route. */
+  readonly editedNotice =
+    viewChild.required<TemplateRef<unknown>>('editedNotice');
 
   protected readonly routes = signal<SavedRoute[]>([]);
   protected readonly error = signal<

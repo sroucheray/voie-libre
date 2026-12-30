@@ -765,9 +765,11 @@
     <!-- Always in reach: the actions do not scroll away with the list of routes. -->
     @if (tab() === 'route' && store.points().length > 0) {
     <div class="panel-footer">
-      @if (store.routes().length > 0 && savedRoutes(); as saved) {
+      @if (savedRoutes(); as saved) {
+      <ng-container [ngTemplateOutlet]="saved.editedNotice()" />
+      @if (store.routes().length > 0) {
       <ng-container [ngTemplateOutlet]="saved.saveForm()" />
-      }
+      } }
       <button
         type="button"
         class="share"
