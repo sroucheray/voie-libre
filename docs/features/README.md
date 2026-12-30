@@ -25,6 +25,7 @@ A plan only stays whole while its work is open; when the work is done it is fold
 | [panel-stops-profile.md](panel-stops-profile.md)             | Stops anywhere and a descriptive profile choice                                   | done        |
 | [profile-colours-selection.md](profile-colours-selection.md) | Descent colours and the selection bubble on the profile                           | done        |
 | [route-arrows.md](route-arrows.md)                           | Direction arrows on the route                                                     | done        |
+| [route-lanes.md](route-lanes.md)                             | Lanes: telling the passes of a route apart                                        | in progress |
 | [relief-france.md](relief-france.md)                         | The relief for all of France                                                      | done        |
 | [relief-public.md](relief-public.md)                         | The relief from public terrain tiles                                              | done        |
 | [relief.md](relief.md)                                       | Layer switcher and hillshade                                                      | done        |
