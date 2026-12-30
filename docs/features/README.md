@@ -37,5 +37,6 @@ A plan only stays whole while its work is open; when the work is done it is fold
 | [seo.md](seo.md)                                             | Search and sharing metadata                                                       | done        |
 | [search.md](search.md)                                       | Start and end search                                                              | done        |
 | [surface.md](surface.md)                                     | Surface and way type of the route                                                 | done        |
+| [trace-and-saved.md](trace-and-saved.md)                     | Saved route, edited route and imported trace made clear                           | in progress |
 | [undo.md](undo.md)                                           | Undo and redo                                                                     | done        |
 | [ways.md](ways.md)                                           | Ways suited to the profile, on the map                                            | done        |
