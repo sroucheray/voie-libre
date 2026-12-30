@@ -303,6 +303,40 @@ export class SavedRoutes {
     field.style.height = `${field.scrollHeight}px`;
   }
 
+  /**
+   * Replaces the saved route the one on screen comes from with this route: same id and name, new
+   * points, itinerary and numbers. "Save a copy" is the other way, a new route beside it.
+   */
+  protected async update(): Promise<void> {
+    const route = this.savable();
+    const ref = this.planner.editedFrom();
+    if (!route || !ref) return;
+    await this.attempt(async () => {
+      try {
+        const updated = await this.routeStore.replaceContent(ref.id, {
+          profile: route.profile,
+          points: route.points,
+          geometry: route.geometry,
+          distanceMeters: route.distanceMeters,
+          ascentMeters: route.ascentMeters,
+          durationSeconds: route.durationSeconds,
+          elevationSource: route.elevationSource,
+          ...(route.surfaces === undefined ? {} : { surfaces: route.surfaces }),
+          ...(route.loop ? { loop: route.loop } : {}),
+        });
+        this.replace(updated);
+        this.planner.markSaved(refOf(updated));
+      } catch (error) {
+        if (error instanceof RouteStoreError && error.code === 'not_found') {
+          // Deleted elsewhere (another tab): nothing to replace any more.
+          this.routes.update((routes) => routes.filter((r) => r.id !== ref.id));
+          this.planner.forgetSaved(ref.id);
+        }
+        throw error;
+      }
+    });
+  }
+
   /** Puts the saved route back in place of the edited one on screen. Nothing is requested. */
   protected async backToSaved(): Promise<void> {
     const ref = this.planner.editedFrom();

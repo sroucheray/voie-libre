@@ -154,6 +154,39 @@ describe('IndexedDbRouteStore', () => {
     });
   });
 
+  it('replaces the content of a route and keeps its id, name, laps and share', async () => {
+    const saved = await store.save({ ...route('A'), trace: true });
+    await store.setLaps(saved.id, 3);
+    await store.setShare(saved.id, {
+      deleteToken: 'secret',
+      sharedAt: 5,
+      expiresAt: 9,
+    });
+    const geometry: [number, number, number][] = [
+      [3, 45, 100],
+      [3.1, 45.1, 150],
+      [3.2, 45.2, 120],
+    ];
+    const { name: _name, trace: _trace, ...content } = route('B');
+    const updated = await store.replaceContent(saved.id, {
+      ...content,
+      geometry,
+      distanceMeters: 4242,
+    });
+    expect(updated.id).toBe(saved.id);
+    expect(updated.name).toBe('A');
+    expect(updated.geometry).toEqual(geometry);
+    expect(updated.distanceMeters).toBe(4242);
+    expect(updated.laps).toBe(3);
+    expect(updated.share?.deleteToken).toBe('secret');
+    expect(updated.trace).toBeUndefined();
+    expect(updated.createdAt).toBe(saved.createdAt);
+    expect(await store.get(saved.id)).toEqual(updated);
+    await expect(
+      store.replaceContent('missing0', content),
+    ).rejects.toMatchObject({ code: 'not_found' });
+  });
+
   it('keeps the share when a shared route is renamed', async () => {
     const saved = await store.save(route('old'));
     await store.setShare(saved.id, {

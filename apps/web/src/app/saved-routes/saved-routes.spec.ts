@@ -191,7 +191,8 @@ describe('Saved routes', () => {
         planner.setAlternatives(planner.alternatives() === 1 ? 2 : 1);
         await view.settle(ROUTE_DEBOUNCE_MS + 10);
       },
-      save: () => root.querySelector<HTMLButtonElement>('.save button')!,
+      save: () =>
+        root.querySelector<HTMLButtonElement>('.save button[type="submit"]')!,
       nameInput: () =>
         root.querySelector<HTMLTextAreaElement>('.save textarea')!,
       items: () => Array.from(root.querySelectorAll('.list li')),
@@ -398,6 +399,43 @@ describe('Saved routes', () => {
       ).toContain('Saved: Road, 41 km');
       expect(view.driver.savedTrace).toBeNull();
       expect(await routeStore.list()).toHaveLength(1);
+    });
+
+    it('updates the saved route in place, or saves a copy beside it', async () => {
+      const view = await render();
+      await view.plan();
+      view.save().click();
+      await view.settle();
+      const [original] = await routeStore.list();
+      await view.edit();
+      view.root.querySelector<HTMLButtonElement>('[role="tab"]')?.click();
+      view.fixture.detectChanges();
+      // A route that comes from a saved one offers both: the plain "Save" is gone.
+      const buttons = [...view.root.querySelectorAll('.save__actions button')];
+      expect(buttons.map((b) => b.textContent?.trim())).toEqual([
+        'Update',
+        'Save a copy',
+      ]);
+      (buttons[0] as HTMLButtonElement).click();
+      await view.settle();
+      const [updated, ...others] = await routeStore.list();
+      expect(others).toHaveLength(0);
+      expect(updated.id).toBe(original.id);
+      expect(updated.name).toBe(original.name);
+      expect(updated.updatedAt).toBeGreaterThanOrEqual(original.updatedAt);
+      expect(view.items()).toHaveLength(1);
+      // Saved again as it is: nothing left to update.
+      expect(view.root.querySelector('.edited-notice')).toBeNull();
+      expect(view.root.querySelector('.saved-notice')).not.toBeNull();
+
+      await view.edit();
+      view.root.querySelector<HTMLButtonElement>('[role="tab"]')?.click();
+      view.fixture.detectChanges();
+      view.root
+        .querySelector<HTMLButtonElement>('.save button[type="submit"]')!
+        .click();
+      await view.settle();
+      expect(await routeStore.list()).toHaveLength(2);
     });
 
     it('keeps a name on one line: a line break becomes a space, Enter saves', async () => {

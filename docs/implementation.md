@@ -92,7 +92,7 @@ The detail behind the one-line summaries of [CLAUDE.md](../CLAUDE.md): files, na
 
 ## Local storage
 
-(`apps/web/src/app/storage`, `saved-routes`): saved routes live in IndexedDB (native API) behind the `RouteStore` interface, injected with the `ROUTE_STORE` token (SQLite can replace it under Capacitor). Only the selected itinerary is stored, with a `schemaVersion`; ids are 10 random characters. Opening one goes through `PlannerStore.loadSaved`, which must never trigger `POST /route` (`RoutePlanner` skips inputs matching the restored route until the user edits). Storage failures are `RouteStoreError` codes translated under `saved.errors.*`; the planner stays usable without storage.
+(`apps/web/src/app/storage`, `saved-routes`): saved routes live in IndexedDB (native API) behind the `RouteStore` interface, injected with the `ROUTE_STORE` token (SQLite can replace it under Capacitor). Only the selected itinerary is stored, with a `schemaVersion`; ids are 10 random characters. `RouteStore.replaceContent(id, content)` replaces points, itinerary and numbers and keeps id, name, laps and share; an imported route carries `trace: true` (not kept after an update). Opening one goes through `PlannerStore.loadSaved`, which must never trigger `POST /route` (`RoutePlanner` skips inputs matching the restored route until the user edits). Storage failures are `RouteStoreError` codes translated under `saved.errors.*`; the planner stays usable without storage.
 
 ## GPX and FIT export
 

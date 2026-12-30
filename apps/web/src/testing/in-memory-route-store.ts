@@ -87,6 +87,23 @@ export class InMemoryRouteStore implements RouteStore {
     this.records.set(id, updated);
     return updated;
   }
+  async replaceContent(
+    id: string,
+    content: Omit<NewSavedRoute, 'name' | 'trace'>,
+  ): Promise<SavedRoute> {
+    this.check();
+    const existing = this.records.get(id);
+    if (!existing) throw new RouteStoreError('not_found');
+    const {
+      trace: _trace,
+      surfaces: _surfaces,
+      loop: _loop,
+      ...kept
+    } = existing;
+    const updated = { ...kept, ...content, updatedAt: Date.now() };
+    this.records.set(id, updated);
+    return updated;
+  }
   async delete(id: string): Promise<void> {
     this.check();
     this.records.delete(id);

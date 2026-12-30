@@ -64,10 +64,24 @@
           {{ 'saved.nameCount' | transloco : { count: name().length, max:
           nameMax } }}
         </span>
-        }
+        } @if (planner.editedFrom(); as origin) {
+        <button
+          type="button"
+          class="update"
+          [disabled]="!savable()"
+          [attr.title]="'saved.updateTitle' | transloco : { name: origin.name }"
+          (click)="update()"
+        >
+          {{ 'saved.update' | transloco }}
+        </button>
+        <button type="submit" class="copy" [disabled]="!savable()">
+          {{ 'saved.saveCopy' | transloco }}
+        </button>
+        } @else {
         <button type="submit" [disabled]="!savable()">
           {{ 'saved.save' | transloco }}
         </button>
+        }
       </div>
     </form>
     }

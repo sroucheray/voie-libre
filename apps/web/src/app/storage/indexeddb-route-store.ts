@@ -134,6 +134,21 @@ export class IndexedDbRouteStore implements RouteStore {
     }));
   }
 
+  async replaceContent(
+    id: string,
+    content: Omit<NewSavedRoute, 'name' | 'trace'>,
+  ): Promise<SavedRoute> {
+    return this.update(id, (route) => {
+      const {
+        trace: _trace,
+        surfaces: _surfaces,
+        loop: _loop,
+        ...kept
+      } = route;
+      return { ...kept, ...content, updatedAt: Date.now() };
+    });
+  }
+
   /** Reads, changes and writes a record in one transaction. `not_found` when it does not exist. */
   private async update(
     id: string,

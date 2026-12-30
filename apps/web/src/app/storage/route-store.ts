@@ -46,6 +46,15 @@ export interface RouteStore {
     ascentMeters: number,
     elevationSource?: ElevationSource,
   ): Promise<SavedRoute>;
+  /**
+   * Replaces what a route is (points, itinerary, numbers) and keeps its id, name, dates of
+   * creation, laps and share. A route that was an imported track is a calculated one after this.
+   * Throws `not_found` when no route has this id.
+   */
+  replaceContent(
+    id: string,
+    content: Omit<NewSavedRoute, 'name' | 'trace'>,
+  ): Promise<SavedRoute>;
   /** Deleting an id that does not exist is not an error. */
   delete(id: string): Promise<void>;
 }
