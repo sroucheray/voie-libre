@@ -14,6 +14,33 @@
     <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="48x48" />
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#0f766e" />
+    <!--
+      Splash screen: until Angular starts (it sets ng-version on the root), the page shows the logo
+      on the app's background instead of the plain text kept for robots and for browsers without
+      JavaScript. The text stays in the page; the noscript rules below show it again when
+      JavaScript is off.
+    -->
+    <style>
+      vl-root > main {
+        display: none;
+      }
+      vl-root:not([ng-version])::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        background: #f3f6f5 url('icons/logo.svg') center / 6rem 6rem no-repeat;
+      }
+    </style>
+    <noscript>
+      <style>
+        vl-root > main {
+          display: block;
+        }
+        vl-root:not([ng-version])::before {
+          display: none;
+        }
+      </style>
+    </noscript>
     <link rel="apple-touch-icon" href="icons/icon-192.png" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />

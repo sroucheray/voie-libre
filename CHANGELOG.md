@@ -6,6 +6,7 @@ What changed in each version, written for the people who use the app. The newest
 
 - **A Running profile.** Next to Road, Gravel and Trail, "Running" plans a run on streets, cycle paths and firm tracks, away from main roads. Trail keeps footpaths and tracks first. Points you place snap to the nearest street or path, loops by duration start from 10 km/h, and an exported course is a running one.
 - **The name of a shared route in the preview.** When you send the link of a shared route in a message or on a social network, the preview now shows the name of the route, with its distance and climb.
+- **A start screen instead of plain text.** While the app loads, you now see the logo on a clean background instead of a page of unstyled text.
 
 ## 0.5.1 — December 29, 2026
 
