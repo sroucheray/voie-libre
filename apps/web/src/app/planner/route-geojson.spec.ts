@@ -17,8 +17,8 @@ describe('routesToGeoJson', () => {
   it('draws one line per route and flags the selected one', () => {
     const collection = routesToGeoJson([a, b], 1);
     expect(collection.features.map((f) => f.properties)).toEqual([
-      { index: 0, selected: false, lane: 0 },
-      { index: 1, selected: true, lane: 0 },
+      { index: 0, selected: false, lane: 0, along: -1 },
+      { index: 1, selected: true, lane: 0, along: -1 },
     ]);
     expect(collection.features[0].geometry).toEqual({
       type: 'LineString',
@@ -34,12 +34,28 @@ describe('routesToGeoJson', () => {
       [3.3, 45, 400],
     ];
     const collection = routesToGeoJson([a, route], 1, [0, 1, 1]);
-    expect(collection.features.map((f) => f.properties)).toEqual([
-      { index: 0, selected: false, lane: 0 },
-      { index: 1, selected: true, lane: 0 },
-      { index: 1, selected: true, lane: 1 },
-    ]);
-    expect(collection.features[2].geometry.coordinates).toEqual(route.slice(1));
+    const pieces = collection.features.filter((f) => f.properties.selected);
+    const lanes = pieces.map((f) => f.properties.lane);
+    expect(lanes[0]).toBe(0);
+    expect(lanes.at(-1)).toBe(1);
+    // Another route stays on the centre, unshaded.
+    expect(collection.features[0].properties).toEqual({
+      index: 0,
+      selected: false,
+      lane: 0,
+      along: -1,
+    });
+    // The selected route is shaded from 0 to 1 along its length, in order.
+    const alongs = pieces.map((f) => f.properties.along);
+    expect(alongs[0]).toBeGreaterThan(0);
+    expect(alongs.at(-1)).toBeLessThan(1);
+    expect(alongs).toEqual([...alongs].sort((x, y) => x - y));
+    // The pieces join: each starts where the one before it ends.
+    pieces.slice(1).forEach((f, i) => {
+      expect(f.geometry.coordinates[0]).toEqual(
+        pieces[i].geometry.coordinates.at(-1),
+      );
+    });
   });
 
   it('is empty without routes', () => {

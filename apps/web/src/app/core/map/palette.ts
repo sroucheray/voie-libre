@@ -10,6 +10,9 @@
 export const PALETTE = {
   /** The route being planned, and what points at it (the cursor on the profile, the accuracy of a fix). */
   route: '#0e7490',
+  /** The route line shaded from its start to its end, where it passes the same place twice. */
+  routeStart: '#67c5d9',
+  routeEnd: '#0a3d4f',
   routeAlternative: '#667085',
   /** A white halo under every route line, so it stands out on any colour (ways, photos, relief). */
   routeCasing: '#ffffff',
@@ -56,6 +59,8 @@ export const PALETTE = {
 /** The same colours as the CSS custom properties of `styles.scss`, by name. */
 export const PALETTE_TOKENS: Record<string, string> = {
   '--map-route': PALETTE.route,
+  '--map-route-start': PALETTE.routeStart,
+  '--map-route-end': PALETTE.routeEnd,
   '--map-route-alternative': PALETTE.routeAlternative,
   '--map-route-casing': PALETTE.routeCasing,
   '--map-route-highlight': PALETTE.routeHighlight,

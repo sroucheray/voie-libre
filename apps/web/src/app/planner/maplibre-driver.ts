@@ -19,7 +19,13 @@ import {
   routesToGeoJson,
   surfacesToGeoJson,
 } from './route-geojson';
-import { directionToGeoJson, segmentLanes, type Lane } from './route-direction';
+import {
+  analyseLanes,
+  directionToGeoJson,
+  offsetLine,
+  type Lane,
+  type LaneAnalysis,
+} from './route-direction';
 import { PALETTE } from '../core/map/palette';
 import { iconElement } from '../core/icons/icons';
 import { SURFACE_CODES, SURFACE_COLORS } from './route-surface';
@@ -37,6 +43,31 @@ const ARROW_SOURCE = 'planner-route-direction';
 /** An arrow (→) along each lane of the route, on the side of the lane. */
 const ARROW_LAYER = 'planner-route-arrows';
 const ARROW_IMAGE = 'planner-route-arrow';
+/** The number of the pass (1, 2, 3...) on a lane, a disc with the number in it. */
+const PASS_SOURCE = 'planner-route-passes';
+const PASS_LAYER = 'planner-route-passes';
+const PASS_IMAGE = 'planner-route-pass-';
+/**
+ * How far (px) a lane is moved sideways at a zoom: a little over half the width of the route's
+ * line, which keeps the lanes apart at every zoom.
+ */
+const LANE_OFFSETS: readonly (readonly [number, number])[] = [
+  [8, 3],
+  [14, 4.5],
+  [19, 6.75],
+];
+function laneOffsetPixels(zoom: number): number {
+  const [first] = LANE_OFFSETS;
+  if (zoom <= first[0]) return first[1];
+  for (let i = 1; i < LANE_OFFSETS.length; i++) {
+    const [z0, px0] = LANE_OFFSETS[i - 1];
+    const [z1, px1] = LANE_OFFSETS[i];
+    if (zoom <= z1) return px0 + ((px1 - px0) * (zoom - z0)) / (z1 - z0);
+  }
+  return LANE_OFFSETS[LANE_OFFSETS.length - 1][1];
+}
+/** Passes beyond this one share the picture of the last. */
+const MAX_PASS_IMAGE = 5;
 const HIGHLIGHT_SOURCE = 'planner-highlight';
 const HIGHLIGHT_LAYER = 'planner-highlight-line';
 const PREVIEW_SOURCE = 'planner-preview';
@@ -87,6 +118,28 @@ function drawArrows(
 
 /** An arrow like the Unicode → , for a stretch ridden one way. */
 const arrowImage = () => drawArrows([{ y: 16, right: true }]);
+
+/** A white disc with a dark edge and the number of a pass in it. `null` where there is no canvas (tests). */
+function passImage(pass: number): ImageData | null {
+  const size = 32;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const context = canvas.getContext('2d');
+  if (!context) return null;
+  context.beginPath();
+  context.arc(16, 16, 12, 0, Math.PI * 2);
+  context.fillStyle = '#ffffff';
+  context.fill();
+  context.strokeStyle = 'rgba(8, 51, 68, 0.85)';
+  context.lineWidth = 2.5;
+  context.stroke();
+  context.fillStyle = '#083344';
+  context.font = 'bold 17px sans-serif';
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.fillText(String(pass), 16, 17);
+  return context.getImageData(0, 0, size, size);
+}
 
 /** The circle of the accuracy as GeoJSON, empty without a fix. */
 function accuracyData(fix: LocationFix | null): GeoJSON.GeoJSON {
@@ -211,11 +264,10 @@ export async function createMapLibreDriver(
     const laneOffset = (
       ['interpolate', ['linear'], ['zoom']] as unknown[]
     ).concat(
-      [
-        [8, 3],
-        [14, 4.5],
-        [19, 6.75],
-      ].flatMap(([zoom, meters]) => [zoom, ['*', ['get', 'lane'], meters]]),
+      LANE_OFFSETS.flatMap(([zoom, pixels]) => [
+        zoom,
+        ['*', ['get', 'lane'], pixels],
+      ]),
     ) as unknown as ExpressionSpecification;
     map.addLayer({
       id: ALTERNATIVE_CASING_LAYER,
@@ -258,7 +310,21 @@ export async function createMapLibreDriver(
       filter: ['==', ['get', 'selected'], true],
       layout: roundLine,
       paint: {
-        'line-color': PALETTE.route,
+        // A route that passes the same place twice goes from a light to a dark shade, start to end.
+        'line-color': [
+          'case',
+          ['<', ['get', 'along'], 0],
+          PALETTE.route,
+          [
+            'interpolate',
+            ['linear'],
+            ['get', 'along'],
+            0,
+            PALETTE.routeStart,
+            1,
+            PALETTE.routeEnd,
+          ],
+        ] as unknown as ExpressionSpecification,
         'line-width': widthAt(4, 7),
         'line-offset': laneOffset,
       },
@@ -308,7 +374,10 @@ export async function createMapLibreDriver(
     // Light arrows along the selected route, from a middle zoom on, each on the side of its lane.
     map.addSource(ARROW_SOURCE, {
       type: 'geojson',
-      data: directionToGeoJson(routes[selected] ?? []),
+      data: directionToGeoJson(
+        routes[selected] ?? [],
+        analysisOf(routes[selected] ?? []),
+      ),
     });
     const image = map.hasImage(ARROW_IMAGE) ? null : arrowImage();
     if (image) map.addImage(ARROW_IMAGE, image, { pixelRatio: 2 });
@@ -342,6 +411,40 @@ export async function createMapLibreDriver(
           ],
         } as never,
         paint: { 'icon-opacity': 0.9 },
+      });
+    }
+    // The number of the pass, now and then along each lane (a stretch passed once has none).
+    for (let pass = 1; pass <= MAX_PASS_IMAGE; pass++) {
+      const name = PASS_IMAGE + pass;
+      const picture = map.hasImage(name) ? null : passImage(pass);
+      if (picture) map.addImage(name, picture, { pixelRatio: 2 });
+    }
+    if (map.hasImage(PASS_IMAGE + 1)) {
+      // The lines of the lanes moved sideways by hand (see `passesData`): the style cannot move
+      // an icon sideways without turning it with the line.
+      map.addSource(PASS_SOURCE, { type: 'geojson', data: passesData() });
+      map.addLayer({
+        id: PASS_LAYER,
+        type: 'symbol',
+        source: PASS_SOURCE,
+        minzoom: 13,
+        layout: {
+          'symbol-placement': 'line',
+          'symbol-spacing': 360,
+          'icon-image': [
+            'concat',
+            PASS_IMAGE,
+            ['to-string', ['min', ['get', 'pass'], MAX_PASS_IMAGE]],
+          ],
+          'icon-size': 1.15,
+          // The disc and its number are read from the bottom, as the screen is, even when the map
+          // is turned.
+          'icon-rotation-alignment': 'viewport',
+          'icon-pitch-alignment': 'viewport',
+          'icon-allow-overlap': true,
+          'icon-ignore-placement': true,
+        } as never,
+        paint: { 'icon-opacity': 0.95 },
       });
     }
     map.addSource(HIGHLIGHT_SOURCE, {
@@ -378,12 +481,49 @@ export async function createMapLibreDriver(
   };
 
   /** The lanes of the last route asked for: the layers of one route all want the same ones. */
-  let lanesFor: { geometry: LngLat3[]; lanes: Lane[] } | null = null;
-  const lanesOf = (geometry: LngLat3[]): Lane[] => {
-    if (lanesFor?.geometry !== geometry) {
-      lanesFor = { geometry, lanes: segmentLanes(geometry) };
+  let analysisFor: { geometry: LngLat3[]; analysis: LaneAnalysis } | null =
+    null;
+  const analysisOf = (geometry: LngLat3[]): LaneAnalysis => {
+    if (analysisFor?.geometry !== geometry) {
+      analysisFor = { geometry, analysis: analyseLanes(geometry) };
     }
-    return lanesFor.lanes;
+    return analysisFor.analysis;
+  };
+  const lanesOf = (geometry: LngLat3[]): Lane[] => analysisOf(geometry).lanes;
+
+  /**
+   * The lanes of the selected route, each moved sideways by what the line is moved by on screen at
+   * this zoom (pixels turned into meters): the numbers of the passes sit on them.
+   */
+  const passesData = (): GeoJSON.FeatureCollection => {
+    const geometry = routes[selected] ?? [];
+    const zoom = map.getZoom();
+    const latitude = geometry[0]?.[1] ?? 0;
+    const metersPerPixel =
+      (78_271.517 * Math.cos((latitude * Math.PI) / 180)) / 2 ** zoom;
+    const shift = laneOffsetPixels(zoom) * metersPerPixel;
+    const lanes = directionToGeoJson(geometry, analysisOf(geometry));
+    return {
+      type: 'FeatureCollection',
+      features: lanes.features
+        .filter((feature) => feature.properties.lane !== 0)
+        .map((feature) => ({
+          ...feature,
+          geometry: {
+            type: 'LineString',
+            coordinates: offsetLine(
+              feature.geometry.coordinates as LngLat3[],
+              feature.properties.lane * shift,
+            ),
+          },
+        })),
+    };
+  };
+
+  const pushPasses = () => {
+    const source = map.getSource(PASS_SOURCE) as
+      { setData(data: unknown): void } | undefined;
+    source?.setData(passesData());
   };
 
   /** The routes are faded while a computation that takes a while is under way. */
@@ -402,12 +542,10 @@ export async function createMapLibreDriver(
         map.setPaintProperty(id, 'line-opacity', stale ? STALE_OPACITY : 1);
       }
     }
-    if (map.getLayer(ARROW_LAYER)) {
-      map.setPaintProperty(
-        ARROW_LAYER,
-        'icon-opacity',
-        stale ? STALE_OPACITY : 0.9,
-      );
+    for (const id of [ARROW_LAYER, PASS_LAYER]) {
+      if (map.getLayer(id)) {
+        map.setPaintProperty(id, 'icon-opacity', stale ? STALE_OPACITY : 0.9);
+      }
     }
   };
 
@@ -465,10 +603,19 @@ export async function createMapLibreDriver(
     );
     const arrows = map.getSource(ARROW_SOURCE) as
       { setData(data: unknown): void } | undefined;
-    arrows?.setData(directionToGeoJson(routes[selected] ?? []));
+    arrows?.setData(
+      directionToGeoJson(
+        routes[selected] ?? [],
+        analysisOf(routes[selected] ?? []),
+      ),
+    );
+    pushPasses();
   };
 
   const onStyleData = () => ensureLayers();
+  // The lanes of the numbers are moved in meters, which are worth more or fewer pixels at each zoom.
+  const onZoomEnd = () => pushPasses();
+  map.on('zoomend', onZoomEnd);
 
   // On a touch screen a point needs a long press: a tap is how a finger starts a pan, a pinch or a
   // scroll, and it put points where none was wanted. The last touch tells where a gesture comes from.
@@ -1200,6 +1347,7 @@ export async function createMapLibreDriver(
       endRouteDrag();
       map.off('mousemove', onMouseMove);
       map.off('styledata', onStyleData);
+      map.off('zoomend', onZoomEnd);
       map.off('click', onClick);
       map.off('touchstart', noteTouch);
       for (const id of [

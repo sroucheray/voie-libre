@@ -27,6 +27,8 @@
 
   /* Map and charts (mirrored in core/map/palette.ts). */
   --map-route: #0e7490;
+  --map-route-start: #67c5d9;
+  --map-route-end: #0a3d4f;
   --map-route-alternative: #667085;
   --map-route-casing: #ffffff;
   --map-route-highlight: #0f2420;

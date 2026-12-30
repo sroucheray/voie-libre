@@ -1,6 +1,8 @@
 import {
+  analyseLanes,
   directionToGeoJson,
   laneRuns,
+  offsetLine,
   segmentLanes,
   splitByLane,
 } from './route-direction';
@@ -91,6 +93,42 @@ describe('laneRuns', () => {
   });
 });
 
+describe('passes', () => {
+  it('numbers the passes over a place in the order they are ridden', () => {
+    const out = line(10);
+    const { lanes, passes } = analyseLanes([...out, ...[...out].reverse()]);
+    expect(lanes.every((lane) => lane === 1)).toBe(true);
+    expect(passes[0]).toBe(1);
+    expect(passes.at(-1)).toBe(2);
+  });
+
+  it('numbers a place passed once 1, and a third pass 3', () => {
+    const street = line(10);
+    const detour: LngLat3[] = [
+      [3.01, 45.009, 300],
+      [3.02, 45.0, 300],
+      [3.0, 44.99, 300],
+    ];
+    const { passes } = analyseLanes([
+      ...street,
+      ...detour,
+      ...street,
+      ...detour,
+      ...street,
+    ]);
+    expect(passes[0]).toBe(1);
+    // The detour of 1000 m between each pass is far apart enough to count.
+    expect(Math.max(...passes)).toBe(3);
+    expect(passes.at(-1)).toBe(3);
+  });
+
+  it('has no pass but 1 on a route taken once', () => {
+    expect(analyseLanes(line(20)).passes.every((pass) => pass === 1)).toBe(
+      true,
+    );
+  });
+});
+
 describe('splitByLane', () => {
   it('cuts where the lane changes, the pieces joining at their ends', () => {
     const geometry = line(5);
@@ -103,15 +141,49 @@ describe('splitByLane', () => {
   it('keeps one piece when the lane does not change', () => {
     const geometry = line(5);
     expect(splitByLane(geometry, 1, 3, [0, 1, 1, 1])).toEqual([
-      { lane: 1, coordinates: geometry.slice(1, 4) },
+      { lane: 1, first: 1, coordinates: geometry.slice(1, 4) },
     ]);
   });
 });
 
 describe('directionToGeoJson', () => {
-  it('has one line per lane run, with its lane', () => {
+  it('has one line per lane and pass, with both', () => {
     const out = line(6);
     const geo = directionToGeoJson([...out, ...[...out].reverse().slice(1)]);
-    expect(geo.features.map((f) => f.properties.lane)).toEqual([1]);
+    expect(geo.features.map((f) => f.properties)).toEqual([
+      { lane: 1, pass: 1 },
+      { lane: 1, pass: 2 },
+    ]);
+  });
+});
+
+describe('offsetLine', () => {
+  it('moves a line to the right of its way, to the left when negative', () => {
+    // North along a meridian: the right is east (more longitude).
+    const north = line(3);
+    const right = offsetLine(north, 10);
+    const left = offsetLine(north, -10);
+    expect(
+      right.every((p, i) => p[0] > north[i][0] && p[1] === north[i][1]),
+    ).toBe(true);
+    expect(left.every((p, i) => p[0] < north[i][0])).toBe(true);
+    // About 10 m of longitude at 45 degrees: 10 / (111320 * cos 45).
+    expect(right[0][0] - 3).toBeCloseTo(
+      10 / (111_320 * Math.cos(Math.PI / 4)),
+      6,
+    );
+  });
+
+  it('leaves a line alone when there is nothing to move', () => {
+    const north = line(3);
+    expect(offsetLine(north, 0)).toBe(north);
+    expect(offsetLine([north[0]], 5)).toEqual([north[0]]);
+  });
+
+  it('puts the way back on the other side of the street', () => {
+    const north = line(3);
+    const south = [...north].reverse();
+    expect(offsetLine(north, 5)[0][0]).toBeGreaterThan(3);
+    expect(offsetLine(south, 5)[0][0]).toBeLessThan(3);
   });
 });
