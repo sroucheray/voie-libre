@@ -1356,8 +1356,8 @@ describe('Planner', () => {
     await view.settle();
     const select = view.root.querySelector('vl-profile-select') as HTMLElement;
     const radios = select.querySelectorAll<HTMLElement>('[role=radio]');
-    expect(radios[2].textContent).toContain('Trail');
-    radios[2].click();
+    expect(radios[3].textContent).toContain('Trail');
+    radios[3].click();
     await view.settle();
     expect(requests).toHaveLength(2);
     expect(requests[1].profile).toBe('trail');
