@@ -389,11 +389,14 @@ describe('Saved routes', () => {
         '.saved-notice__link',
       )!;
       expect(back.textContent).toContain('Back to the saved route');
+      // The saved route stays on the map, faintly, to see what the edit changed.
+      expect(view.driver.savedTrace).not.toBeNull();
       back.click();
       await view.settle();
       expect(
         (view.root.querySelector('.saved-notice') as HTMLElement).textContent,
       ).toContain('Saved: Road, 41 km');
+      expect(view.driver.savedTrace).toBeNull();
       expect(await routeStore.list()).toHaveLength(1);
     });
 
@@ -1426,6 +1429,17 @@ describe('Saved routes', () => {
       expect(lines[3]).toContain('This kind of file cannot be imported');
       // Several files: none is put on the map.
       expect(view.driver.routes).toHaveLength(0);
+    });
+
+    it('warns that an edit calculates an imported track again, with the way back', async () => {
+      const view = await render();
+      await chooseFiles(view, [{ name: 'a.gpx', content: gpx('First') }]);
+      await view.edit();
+      view.root.querySelector<HTMLButtonElement>('[role="tab"]')?.click();
+      view.fixture.detectChanges();
+      const notice = view.root.querySelector('.edited-notice') as HTMLElement;
+      expect(notice.textContent).toContain('calculated again from its points');
+      expect(notice.querySelector('.saved-notice__link')).not.toBeNull();
     });
 
     it('keeps a mark on an imported track and says it is not calculated', async () => {

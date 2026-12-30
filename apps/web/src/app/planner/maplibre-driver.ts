@@ -44,6 +44,8 @@ const HIGHLIGHT_SOURCE = 'planner-highlight';
 const HIGHLIGHT_LAYER = 'planner-highlight-line';
 const PREVIEW_SOURCE = 'planner-preview';
 const PREVIEW_LAYER = 'planner-preview-line';
+const SAVED_TRACE_SOURCE = 'planner-saved-trace';
+const SAVED_TRACE_LAYER = 'planner-saved-trace-line';
 const ACCURACY_SOURCE = 'planner-location-accuracy';
 const ACCURACY_FILL_LAYER = 'planner-location-accuracy-fill';
 const ACCURACY_LINE_LAYER = 'planner-location-accuracy-line';
@@ -151,6 +153,7 @@ export async function createMapLibreDriver(
   /** Markers asked for during a drag, drawn when it ends. */
   let deferred = false;
   let preview: LngLat3[] | null = null;
+  let savedTrace: LngLat3[] | null = null;
   let highlight: LngLat3[] | null = null;
   let surfaceRoute: { geometry: LngLat3[]; surfaces: string } | null = null;
   let gradeRoute: { geometry: LngLat3[]; colourDescents: boolean } | null =
@@ -178,6 +181,22 @@ export async function createMapLibreDriver(
         'line-color': PALETTE.location,
         'line-opacity': 0.4,
         'line-width': 1,
+      },
+    });
+    // The saved route under the one being edited: thin, grey and dashed, under every route line.
+    map.addSource(SAVED_TRACE_SOURCE, {
+      type: 'geojson',
+      data: routesToGeoJson(savedTrace ? [savedTrace] : [], 0),
+    });
+    map.addLayer({
+      id: SAVED_TRACE_LAYER,
+      type: 'line',
+      source: SAVED_TRACE_SOURCE,
+      layout: { 'line-cap': 'butt', 'line-join': 'round' },
+      paint: {
+        'line-color': PALETTE.savedTrace,
+        'line-width': 3,
+        'line-dasharray': [2, 2],
       },
     });
     map.addSource(SOURCE, { type: 'geojson', data: routesToGeoJson([], 0) });
@@ -393,6 +412,12 @@ export async function createMapLibreDriver(
         ? gradesToGeoJson(gradeRoute.geometry, gradeRoute.colourDescents)
         : gradesToGeoJson([], true),
     );
+  };
+
+  const pushSavedTrace = () => {
+    const source = map.getSource(SAVED_TRACE_SOURCE) as
+      { setData(data: unknown): void } | undefined;
+    source?.setData(routesToGeoJson(savedTrace ? [savedTrace] : [], 0));
   };
 
   const pushPreview = () => {
@@ -991,6 +1016,10 @@ export async function createMapLibreDriver(
         geometry && surfaces !== null ? { geometry, surfaces } : null;
       pushSurfaces();
     },
+    setSavedTrace(geometry: LngLat3[] | null) {
+      savedTrace = geometry;
+      pushSavedTrace();
+    },
     setPreview(geometry: LngLat3[] | null) {
       preview = geometry;
       pushPreview();
@@ -1147,6 +1176,7 @@ export async function createMapLibreDriver(
       map.off('click', onClick);
       map.off('touchstart', noteTouch);
       for (const id of [
+        SAVED_TRACE_LAYER,
         PREVIEW_LAYER,
         HIGHLIGHT_LAYER,
         SURFACE_LAYER,
@@ -1164,6 +1194,7 @@ export async function createMapLibreDriver(
         SURFACE_SOURCE,
         HIGHLIGHT_SOURCE,
         PREVIEW_SOURCE,
+        SAVED_TRACE_SOURCE,
         ACCURACY_SOURCE,
       ]) {
         if (map.getSource(id)) map.removeSource(id);

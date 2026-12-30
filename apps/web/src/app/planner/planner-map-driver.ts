@@ -98,6 +98,8 @@ export interface PlannerMapDriver {
   centerOn(point: LngLat): void;
   /** Shows the ghost under the pointer (desktop only), or hides it with `null`. */
   setGhost(ghost: GhostSpec | null): void;
+  /** Draws the saved route faintly under the edited one, so the change can be seen; `null` removes it. */
+  setSavedTrace(geometry: LngLat3[] | null): void;
   /** Draws a route temporarily (a saved route under the pointer) without moving the view; `null` removes it. */
   setPreview(geometry: LngLat3[] | null): void;
   /** Highlights a stretch of the route (picked on the profile) over its line; `null` removes it. */

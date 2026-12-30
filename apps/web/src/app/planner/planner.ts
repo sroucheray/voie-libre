@@ -577,6 +577,10 @@ export class Planner {
       this.driver()?.setPreview(this.store.preview());
     });
 
+    effect(() => {
+      this.driver()?.setSavedTrace(this.store.savedTrace());
+    });
+
     // The route of a drag arrived: the place the pointer reached meanwhile is next.
     effect(() => {
       this.store.status();

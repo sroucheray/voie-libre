@@ -22,6 +22,7 @@ export class FakePlannerDriver implements PlannerMapDriver {
   location: LocationFix | null = null;
   preview: LngLat3[] | null = null;
   highlight: LngLat3[] | null = null;
+  savedTrace: LngLat3[] | null = null;
   cancelledDrags = 0;
   /** Ground meters per pixel reported to the planner (about zoom 13 by default). */
   scale = 10;
@@ -73,6 +74,9 @@ export class FakePlannerDriver implements PlannerMapDriver {
   }
   setPreview(geometry: LngLat3[] | null) {
     this.preview = geometry;
+  }
+  setSavedTrace(geometry: LngLat3[] | null) {
+    this.savedTrace = geometry;
   }
   setHighlight(geometry: LngLat3[] | null) {
     this.highlight = geometry;

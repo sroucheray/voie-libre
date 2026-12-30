@@ -12,6 +12,11 @@
       <button type="button" class="saved-notice__link" (click)="backToSaved()">
         {{ 'saved.backToSaved' | transloco }}
       </button>
+      @if (origin.trace) {
+      <span class="saved-notice__hint"
+        >{{ 'saved.traceEdited' | transloco }}</span
+      >
+      }
     </div>
     }
   </ng-template>

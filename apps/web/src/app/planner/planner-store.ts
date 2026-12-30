@@ -1001,10 +1001,29 @@ export class PlannerStore {
   readonly highlightedId = signal<string | null>(null);
   private highlightTimer: ReturnType<typeof setTimeout> | null = null;
 
+  /** The geometry of the saved route the one on screen comes from, as it was saved. */
+  private readonly savedGeometry = signal<[number, number, number][] | null>(
+    null,
+  );
+
+  /**
+   * The saved route to draw faintly under the edited one, so that what the edit changed can be
+   * seen. `null` while the route on screen is the saved one, and for a route that is not from a
+   * saved one.
+   */
+  readonly savedTrace = computed(() =>
+    this.editedFrom() ? this.savedGeometry() : null,
+  );
+
   /** The route on screen was just saved: it is no longer unsaved work. */
   markSaved(ref?: SavedRef): void {
     this.savedSignature.set(this.signature());
     this.savedRef.set(ref ?? null);
+    const route =
+      this.statusState() === 'ready'
+        ? this.routesState()[this.selectedState()]
+        : undefined;
+    this.savedGeometry.set(route?.geometry ?? null);
   }
 
   /** A saved route was renamed or deleted: the confirmation follows. */

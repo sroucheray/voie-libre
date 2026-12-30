@@ -15,6 +15,8 @@ export const PALETTE = {
   routeCasing: '#ffffff',
   routeHighlight: '#0f2420',
   routePreview: '#f79009',
+  /** The saved route, drawn faintly under the one being edited. */
+  savedTrace: '#98a2b3',
   location: '#1a73e8',
 
   markerStart: '#067647',
@@ -58,6 +60,7 @@ export const PALETTE_TOKENS: Record<string, string> = {
   '--map-route-casing': PALETTE.routeCasing,
   '--map-route-highlight': PALETTE.routeHighlight,
   '--map-route-preview': PALETTE.routePreview,
+  '--map-saved-trace': PALETTE.savedTrace,
   '--map-location': PALETTE.location,
   '--map-marker-start': PALETTE.markerStart,
   '--map-marker-end': PALETTE.markerEnd,

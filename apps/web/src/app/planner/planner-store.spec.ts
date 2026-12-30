@@ -1035,6 +1035,16 @@ describe('PlannerStore', () => {
         });
       });
 
+      it('keeps the saved geometry to draw under the edited route, and only then', () => {
+        store.loadSaved(saved);
+        store.markSaved({ id: 'abc', name: 'Loop' });
+        expect(store.savedTrace()).toBeNull();
+        store.insertPoint(1, [3.1, 45.1]);
+        expect(store.savedTrace()).toBe(route.geometry);
+        store.undo();
+        expect(store.savedTrace()).toBeNull();
+      });
+
       it('goes back to the saved route in one step that undo takes back', () => {
         store.loadSaved(saved);
         store.markSaved({ id: 'abc', name: 'Loop' });

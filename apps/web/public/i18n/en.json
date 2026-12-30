@@ -327,6 +327,7 @@
     },
     "savedAs": "Saved: {{name}}",
     "traceHint": "Imported track: shown as in the file, not calculated.",
+    "traceEdited": "The route is calculated again from its points, so it can differ from the imported track.",
     "editedSince": "Changed since “{{name}}” was saved",
     "backToSaved": "Back to the saved route",
     "showInList": "Show in Saved",
