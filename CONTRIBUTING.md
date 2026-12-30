@@ -1,6 +1,6 @@
 # Contributing to Voie Libre
 
-Thank you for looking at the code. Voie Libre is a route planner for road cycling, gravel and trail running, open source under [AGPL-3.0](LICENSE). Its only user so far is its author, so the project moves in small steps and every change is explained in `docs/`.
+Thank you for looking at the code. Voie Libre is a route planner for road cycling, gravel, running and trail, open source under [AGPL-3.0](LICENSE). Its only user so far is its author, so the project moves in small steps and every change is explained in `docs/`.
 
 ## Ways to help
 

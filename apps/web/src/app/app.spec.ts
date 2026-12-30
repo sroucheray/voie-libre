@@ -39,7 +39,7 @@ describe('App', () => {
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('h1')?.textContent).toContain('Voie Libre');
     expect(element.querySelector('main p')?.textContent).toContain(
-      'Plan road, gravel and trail routes',
+      'Plan road, gravel, running and trail routes',
     );
   });
 

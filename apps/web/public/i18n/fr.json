@@ -1,7 +1,7 @@
 {
   "app": {
     "title": "Voie Libre",
-    "tagline": "Planifiez vos parcours route, gravel et trail. Vos parcours restent sur votre appareil."
+    "tagline": "Planifiez vos parcours route, gravel, running et trail. Vos parcours restent sur votre appareil."
   },
   "language": {
     "label": "Langue"
@@ -60,7 +60,7 @@
     "open": "À propos de Voie Libre",
     "close": "Fermer",
     "title": "À propos de Voie Libre",
-    "intro": "Un planificateur d'itinéraires pour le vélo de route, le gravel et la course sur sentiers. Gratuit, sans publicité, et libre.",
+    "intro": "Un planificateur d'itinéraires pour le vélo de route, le gravel, la course à pied et la course sur sentiers. Gratuit, sans publicité, et libre.",
     "installTitle": "Installer l'application",
     "install": "Ouvrez-la depuis sa propre icône, dans sa propre fenêtre, et gardez-la sur votre téléphone ou votre ordinateur.",
     "installButton": "Installer",
@@ -489,7 +489,7 @@
   },
   "welcome": {
     "title": "Bienvenue sur Voie Libre",
-    "intro": "Planifiez des parcours route, gravel et trail sur une carte faite pour ça.",
+    "intro": "Planifiez des parcours route, gravel, running et trail sur une carte faite pour ça.",
     "route": {
       "title": "Planifier un itinéraire",
       "text": "Cliquez sur la carte pour placer un départ, puis une arrivée. Ajoutez des étapes n'importe où, déplacez les marqueurs, choisissez le profil et lisez le dénivelé."

@@ -1,7 +1,7 @@
 {
   "app": {
     "title": "Voie Libre",
-    "tagline": "Plan road, gravel and trail routes. Your routes stay on your device."
+    "tagline": "Plan road, gravel, running and trail routes. Your routes stay on your device."
   },
   "language": {
     "label": "Language"
@@ -60,7 +60,7 @@
     "open": "About Voie Libre",
     "close": "Close",
     "title": "About Voie Libre",
-    "intro": "A route planner for road cycling, gravel and trail running. Free, without advertising, and open source.",
+    "intro": "A route planner for road cycling, gravel, running and trail. Free, without advertising, and open source.",
     "installTitle": "Install the app",
     "install": "Open it from its own icon, in its own window, and keep it on your phone or computer.",
     "installButton": "Install",
@@ -489,7 +489,7 @@
   },
   "welcome": {
     "title": "Welcome to Voie Libre",
-    "intro": "Plan road, gravel and trail routes on a map made for it.",
+    "intro": "Plan road, gravel, running and trail routes on a map made for it.",
     "route": {
       "title": "Plan a route",
       "text": "Click the map to place a start, then a destination. Add stops anywhere, drag the markers, pick the profile and read the elevation."

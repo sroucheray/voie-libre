@@ -1,8 +1,8 @@
 # Voie Libre
 
-![Voie Libre: a route planner for road cycling, gravel and trail running](docs/social-preview.png)
+![Voie Libre: a route planner for road cycling, gravel, running and trail](docs/social-preview.png)
 
-**Plan road, gravel and trail routes in your browser, free and without an account.**
+**Plan road, gravel, running and trail routes in your browser, free and without an account.**
 
 **[Open Voie Libre → voielibre.app](https://voielibre.app)**
 
