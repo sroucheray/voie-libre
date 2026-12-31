@@ -2,7 +2,7 @@
 
 What changed in each version, written for the people who use the app. The newest comes first. The code, the reasons behind each change and the technical notes are in [docs/features](docs/features/README.md).
 
-## Next version
+## 0.6.5 — December 31, 2026
 
 - **A route that is only shown has its fields greyed.** The place fields, the sport choice, the loop button and the number of routes offered are greyed while a route is opened for looking, until you press "Edit this route".
 
