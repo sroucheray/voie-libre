@@ -36,4 +36,4 @@ Two things are awkward with saved routes:
 3. `PlannerMapDriver.setLocked` stops clicks, route and marker drags, the point menu and the ghost; the help bar says the route is only shown; Undo and Redo are hidden.
 4. "Edit this route" and "Done" sit in the status line (the phone sheet shows the same one); "Done" asks before it drops changes. Looked at in a browser with a real GPX.
 
-Not done: the place fields, the loop dialog and the profile choice stay enabled while viewing (the store ignores them).
+The place fields, the profile choice, the loop card and its settings, the number of routes offered, and each stop's handle and remove button are disabled while viewing (the adding "+" and "use my position" buttons are left out).

@@ -13,6 +13,7 @@
     class="sport"
     role="radio"
     [attr.aria-checked]="profile === value()"
+    [disabled]="disabled()"
     [tabindex]="profile === value() ? 0 : -1"
     (click)="pick(profile)"
     (keydown)="onKeydown($event)"

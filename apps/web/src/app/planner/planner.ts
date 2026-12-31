@@ -212,7 +212,10 @@ export class Planner {
 
   /** The user can put a point on themselves: they have a position and room for a point. */
   protected readonly canPlaceMyPosition = computed(
-    () => !!this.location.fix() && this.store.points().length < MAX_POINTS,
+    () =>
+      !this.store.viewing() &&
+      !!this.location.fix() &&
+      this.store.points().length < MAX_POINTS,
   );
 
   protected readonly startPoint = computed(
@@ -245,7 +248,7 @@ export class Planner {
   protected readonly newStopAt = signal<number | null>(null);
   protected readonly canAddStop = computed(() => {
     const count = this.store.points().length;
-    return count >= 2 && count < MAX_POINTS;
+    return !this.store.viewing() && count >= 2 && count < MAX_POINTS;
   });
   protected readonly addingAt = computed(() => {
     const at = this.newStopAt();

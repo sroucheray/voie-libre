@@ -440,6 +440,7 @@
       <vl-profile-select
         [value]="store.profile()"
         [profiles]="profiles"
+        [disabled]="store.viewing()"
         (changed)="selectProfile($event)"
       />
 
@@ -454,6 +455,7 @@
             role="start"
             [label]="startLabel()"
             [near]="endPoint()"
+            [blocked]="store.viewing()"
             (picked)="pickStart($event)"
             (position)="usePosition('start')"
           />
@@ -478,6 +480,7 @@
               <button
                 type="button"
                 class="point-grip"
+                [disabled]="store.viewing()"
                 [attr.aria-label]="'planner.points.move' | transloco : { name: pointName(stop.index) }"
                 (pointerdown)="onGripDown($event, stop.index)"
                 (keydown)="onGripKey($event, stop.index)"
@@ -505,6 +508,7 @@
                 [number]="stop.index"
                 [label]="pointText(stop.point)"
                 [near]="stop.point"
+                [blocked]="store.viewing()"
                 (picked)="pickStop(stop.index, $event)"
                 (position)="usePosition(stop.index)"
               />
@@ -522,6 +526,7 @@
               <button
                 type="button"
                 class="point-remove"
+                [disabled]="store.viewing()"
                 (click)="store.removePoint(stop.index)"
                 [attr.aria-label]="'planner.points.remove' | transloco : { name: pointName(stop.index) }"
               >
@@ -585,6 +590,7 @@
             role="stop"
             [number]="store.points().length"
             [near]="store.points()[store.points().length - 1]"
+            [blocked]="store.viewing()"
             (picked)="pickNext($event)"
             (position)="usePosition('next')"
           />
@@ -593,7 +599,7 @@
             role="end"
             [label]="endLabel()"
             [near]="startPoint()"
-            [blocked]="store.points().length === 0"
+            [blocked]="store.viewing() || store.points().length === 0"
             (picked)="pickEnd($event)"
             (position)="usePosition('end')"
           />
@@ -626,6 +632,7 @@
         class="loop"
         aria-labelledby="loop-title"
         aria-describedby="loop-hint"
+        [disabled]="store.viewing()"
         (click)="openLoopDialog()"
       >
         <vl-icon class="loop__icon" name="repeat" />
@@ -649,6 +656,7 @@
             [min]="distanceMinKm"
             [max]="distanceMaxKm"
             step="1"
+            [disabled]="store.viewing()"
             [value]="loop.distanceMeters / 1000"
             (change)="setLoopKm($any($event.target).value)"
           />
@@ -660,6 +668,7 @@
             min="0"
             [max]="ascentMax"
             step="100"
+            [disabled]="store.viewing()"
             [placeholder]="'planner.loop.ascentAny' | transloco"
             [value]="loop.ascentMeters ?? ''"
             (change)="setLoopAscent($any($event.target).value)"
@@ -669,6 +678,7 @@
           {{ 'planner.loop.direction' | transloco }}
           <select
             class="loop-direction"
+            [disabled]="store.viewing()"
             (change)="setLoopDirection($any($event.target).value)"
           >
             <option value="" [selected]="!loop.direction">
@@ -719,6 +729,7 @@
             <button
               type="button"
               [attr.aria-pressed]="count === store.alternatives()"
+              [disabled]="store.viewing()"
               (click)="store.setAlternatives(count)"
             >
               {{ format.number(count) }}

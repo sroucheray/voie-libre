@@ -580,6 +580,25 @@ describe('Saved routes', () => {
       expect(view.root.querySelector('.map-history')).not.toBeNull();
     });
 
+    it('greys the fields while viewing and frees them to edit', async () => {
+      const view = await openedRoute();
+      const greyed = () =>
+        ['.sport', 'vl-place-field input', '.loop', '.segmented button'].map(
+          (selector) => {
+            const all = [
+              ...view.root.querySelectorAll<
+                HTMLButtonElement | HTMLInputElement
+              >(selector),
+            ];
+            return all.length > 0 && all.every((element) => element.disabled);
+          },
+        );
+      expect(greyed()).toEqual([true, true, true, true]);
+      TestBed.inject(PlannerStore).startEditing();
+      view.fixture.detectChanges();
+      expect(greyed()).toEqual([false, false, false, false]);
+    });
+
     it('asks before "Done" drops changes, and puts the saved route back', async () => {
       const view = await openedRoute();
       const planner = TestBed.inject(PlannerStore);

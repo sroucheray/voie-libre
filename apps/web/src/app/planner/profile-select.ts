@@ -26,6 +26,8 @@ let nextId = 0;
 export class ProfileSelect {
   readonly value = input.required<Profile>();
   readonly profiles = input.required<readonly Profile[]>();
+  /** A route only shown cannot change its profile: the buttons stay, greyed. */
+  readonly disabled = input(false);
   readonly changed = output<Profile>();
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
