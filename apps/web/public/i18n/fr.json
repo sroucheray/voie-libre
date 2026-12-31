@@ -40,6 +40,7 @@
       "gradeBand_3": "10 à 15 %",
       "gradeBand_4": "Plus de 15 %",
       "surfaceLegend": "Revêtement du tracé : légende",
+      "threeD": "Relief en 3D (incline la carte)",
       "imagery": "Photos aériennes (IGN, France)",
       "imageryNote": "Appelle le serveur de l'IGN : il voit votre adresse et la zone que vous regardez. Rien sur votre parcours n'est envoyé. France seulement.",
       "imageryOffline": "Indisponible hors ligne.",

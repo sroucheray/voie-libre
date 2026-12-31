@@ -18,6 +18,7 @@ export class MapLayers {
   private readonly surfaceState = signal(this.read().surface ?? true);
   private readonly gradeState = signal(this.read().grade ?? false);
   private readonly imageryState = signal(this.read().imagery ?? false);
+  private readonly threeDState = signal(false);
   /** True when the user wants the hillshade. */
   readonly relief = this.reliefState.asReadonly();
   /** True when the user wants the ways coloured by how well they suit the profile (on at first). */
@@ -32,6 +33,13 @@ export class MapLayers {
   );
   /** True when the user wants the IGN's aerial photos (off at first: it calls an external server). */
   readonly imagery = this.imageryState.asReadonly();
+
+  /** True when the user wants the ground raised and the map tilted. Kept for this visit only. */
+  readonly threeD = this.threeDState.asReadonly();
+
+  setThreeD(shown: boolean): void {
+    this.threeDState.set(shown);
+  }
 
   setRelief(shown: boolean): void {
     this.reliefState.set(shown);

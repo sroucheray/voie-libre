@@ -57,6 +57,8 @@ export const DEFAULT_CENTER: LngLat = [2.2, 46.7];
 export const DEFAULT_ZOOM = 5;
 
 /** Pixels the page leaves over the map when the first view is chosen (about, to look right). */
+/** How far the map leans over in 3D (the most MapLibre allows by default). */
+const TILT_DEGREES = 60;
 const PHONE_WIDTH_PX = 640;
 const PANEL_ROOM_PX = 360;
 const PHONE_TOP_ROOM_PX = 64;
@@ -138,6 +140,10 @@ export class MapView {
   /** The hillshade is drawn: the user wants it and its tiles exist. */
   protected readonly reliefShown = computed(
     () => this.reliefAvailable() && this.layers.relief(),
+  );
+  /** The ground is raised and the map tilted: the user wants it and the elevation tiles are there. */
+  protected readonly threeDShown = computed(
+    () => this.reliefShown() && this.layers.threeD(),
   );
   /** The profile whose suited ways can be drawn (`road`, `gravel`, `trail`); none, none drawn. */
   readonly waysProfile = input<string | null>(null);
@@ -258,16 +264,18 @@ export class MapView {
       const relief = this.reliefShown();
       const ways = this.waysShown();
       const imagery = this.imageryShown();
+      const terrain = this.threeDShown();
       if (!map) return;
-      const wanted = `${language}|${relief}|${ways ?? ''}|${imagery}`;
-      // The map was created without relief, ways or photos.
-      styled ??= `${language}|false||false`;
+      const wanted = `${language}|${relief}|${ways ?? ''}|${imagery}|${terrain}`;
+      // The map was created without relief, ways, photos or terrain.
+      styled ??= `${language}|false||false|false`;
       if (styled !== wanted) {
         const style = buildBasemapStyle(this.basemapUrl, language, {
           relief,
           reliefSource: this.reliefKind,
           ways,
           imagery,
+          terrain,
         });
         // MapLibre can only apply the difference to a style that is done loading; asked too early it
         // logs "Unable to perform style diff" and rebuilds everything. So it waits.
@@ -279,6 +287,16 @@ export class MapView {
         apply();
       }
       styled = wanted;
+    });
+
+    // The view tilts with the terrain and comes back flat without it (once, when the choice changes).
+    let tilted = false;
+    effect(() => {
+      const map = this.map();
+      const wanted = this.threeDShown();
+      if (!map || wanted === tilted) return;
+      tilted = wanted;
+      map.jumpTo({ pitch: wanted ? TILT_DEGREES : 0 });
     });
 
     // Moves the map when `center` or `zoom` is written from outside.
@@ -382,6 +400,10 @@ export class MapView {
 
   protected setWays(event: Event): void {
     this.layers.setWays((event.target as HTMLInputElement).checked);
+  }
+
+  protected setThreeD(event: Event): void {
+    this.layers.setThreeD((event.target as HTMLInputElement).checked);
   }
 
   protected setRelief(event: Event): void {

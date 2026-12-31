@@ -27,6 +27,8 @@ export function basemapTilesUrl(baseUrl: string): string {
 
 /** Name of the elevation source and of the hillshade layer drawn from it. */
 export const RELIEF_SOURCE = 'relief';
+/** How much the ground is raised in 3D: a little over true scale, so that hills read well. */
+export const TERRAIN_EXAGGERATION = 1.3;
 export const RELIEF_LAYER = 'relief';
 /** The hillshade goes under this layer: above the land cover, under water, roads and labels. */
 const RELIEF_BEFORE = 'water';
@@ -52,6 +54,8 @@ export interface BasemapStyleOptions {
   ways?: string | null;
   /** Draws the IGN's aerial photos under the roads and the names. Calls an external server. */
   imagery?: boolean;
+  /** Raises the ground by the elevation tiles and adds a sky, for a tilted view. Needs `relief`. */
+  terrain?: boolean;
 }
 
 /**
@@ -138,7 +142,12 @@ export function buildBasemapStyle(
       ...styleLayers.slice(index),
     ];
   }
-  return styleOf(base, sources, styleLayers);
+  return styleOf(
+    base,
+    sources,
+    styleLayers,
+    !!options.terrain && !!options.relief,
+  );
 }
 
 /**
@@ -197,6 +206,7 @@ function styleOf(
   base: string,
   sources: StyleSpecification['sources'],
   styleLayers: StyleSpecification['layers'],
+  terrain: boolean,
 ): StyleSpecification {
   return {
     version: 8,
@@ -211,5 +221,21 @@ function styleOf(
       ...sources,
     },
     layers: styleLayers,
+    ...(terrain
+      ? {
+          terrain: {
+            source: RELIEF_SOURCE,
+            exaggeration: TERRAIN_EXAGGERATION,
+          },
+          sky: {
+            'sky-color': '#a9cde6',
+            'horizon-color': '#e9eff2',
+            'fog-color': '#e9eff2',
+            'sky-horizon-blend': 0.5,
+            'horizon-fog-blend': 0.5,
+            'fog-ground-blend': 0.6,
+          },
+        }
+      : {}),
   };
 }

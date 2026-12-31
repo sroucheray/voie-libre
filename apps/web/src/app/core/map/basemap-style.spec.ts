@@ -269,4 +269,23 @@ describe('buildBasemapStyle', () => {
       ).toEqual([]);
     });
   });
+
+  it('raises the ground with a sky only when asked for 3D and the relief is there', () => {
+    const flat = buildBasemapStyle('/tiles', 'en', { relief: true });
+    expect(flat.terrain).toBeUndefined();
+    expect(flat.sky).toBeUndefined();
+    const raised = buildBasemapStyle('/tiles', 'en', {
+      relief: true,
+      terrain: true,
+    });
+    expect(raised.terrain).toEqual({
+      source: 'relief',
+      exaggeration: expect.any(Number),
+    });
+    expect(raised.sky).toBeDefined();
+    // The terrain reads the relief source: without it there is nothing to raise.
+    expect(
+      buildBasemapStyle('/tiles', 'en', { terrain: true }).terrain,
+    ).toBeUndefined();
+  });
 });

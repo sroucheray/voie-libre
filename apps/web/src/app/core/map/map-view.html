@@ -106,6 +106,16 @@
         <label>
           <input
             type="checkbox"
+            class="three-d-checkbox"
+            [checked]="threeDShown()"
+            [disabled]="!reliefShown()"
+            (change)="setThreeD($event)"
+          />
+          {{ 'map.layers.threeD' | transloco }}
+        </label>
+        <label>
+          <input
+            type="checkbox"
             class="imagery-checkbox"
             [checked]="layers.imagery()"
             [disabled]="!online()"

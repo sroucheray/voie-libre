@@ -2,6 +2,10 @@
 
 What changed in each version, written for the people who use the app. The newest comes first. The code, the reasons behind each change and the technical notes are in [docs/features](docs/features/README.md).
 
+## Next version
+
+- **3D relief (to try).** A new box in the layers panel raises the ground and tilts the map, to see the hills of a route. It needs the relief to be on.
+
 ## 0.6.3 — December 30, 2026
 
 - **Your route is still there after a reload.** The saved route (or imported track) on screen comes back when you reload the page, as if you had opened it from the list. A route you were planning and had not saved is not kept.

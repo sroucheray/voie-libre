@@ -40,6 +40,7 @@
       "gradeBand_3": "10 to 15 %",
       "gradeBand_4": "Over 15 %",
       "surfaceLegend": "Surface of the route: legend",
+      "threeD": "3D relief (tilts the map)",
       "imagery": "Aerial photos (IGN, France)",
       "imageryNote": "Calls the IGN server: it sees your address and the area you look at. Nothing about your route is sent. France only.",
       "imageryOffline": "Not available offline.",
