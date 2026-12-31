@@ -2,7 +2,7 @@
 
 What changed in each version, written for the people who use the app. The newest comes first. The code, the reasons behind each change and the technical notes are in [docs/features](docs/features/README.md).
 
-## Next version
+## 0.6.4 — December 31, 2026
 
 - **3D relief (to try).** A new box in the layers panel raises the ground and tilts the map, to see the hills of a route. It needs the relief to be on.
 
