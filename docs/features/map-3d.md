@@ -12,7 +12,7 @@ The terrain is part of the style built by `buildBasemapStyle` (`terrain` option,
 
 ## Looked at
 
-In a browser with WebGL on the Corrida route (flat town): the terrain, the sky option, the lanes, the numbers and the arrows draw in perspective. Not looked at: a steep route, a phone, the ghost of the next point and clicks while tilted.
+In a browser with WebGL, with the basemap, on a 10 km route from Clermont-Ferrand over the hills to the south (380 to 740 m): the ground rises, the route and its arrows follow it, the markers stay on the ends, labels stay readable and upright, and `project` and `unproject` agree under the terrain (so clicks and the ghost land where the pointer is). The tilt stops at 60° (MapLibre's default maximum). Not looked at: a real phone, a high mountain (steeper than these hills), the ghost of the next point by hand, offline.
 
 ## Open questions
 
